@@ -156,3 +156,20 @@ test("only promotes a mutation to a heading-led panel after a recognised heading
   assert.match(helper, /current\.querySelector\(headingSelector\)/);
   assert.match(helper, /matcher\.shouldHideElement\(current, getPageContext\(\), settings\)/);
 });
+
+
+test("waits for saved feature preferences before deciding whether a visible AI control is unwanted", () => {
+  assert.match(contentScript, /let settingsReady = false/);
+  const verifyStart = contentScript.indexOf("  function verifyAndRecover() {");
+  const unresolvedStart = contentScript.indexOf("    const shouldHidePage", verifyStart);
+  const verifyBlock = contentScript.slice(verifyStart, unresolvedStart);
+  assert.match(verifyBlock, /if \(!settingsReady\)/);
+  assert.match(verifyBlock, /setTimeout\(\(\) => \{[\s\S]*verifyAndRecover\(\)/);
+  assert.match(contentScript, /settingsReady = true/);
+});
+
+test("starts a fresh live-first verification window after a single-page-app route change", () => {
+  assert.match(contentScript, /let recoveryWindowStartedAt = Date\.now\(\)/);
+  assert.match(contentScript, /recoveryWindowStartedAt = Date\.now\(\)/);
+  assert.match(contentScript, /Date\.now\(\) - recoveryWindowStartedAt/);
+});
