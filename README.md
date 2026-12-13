@@ -9,7 +9,7 @@ This repository is completely independent. Its source code, issues, version hist
 ## Current status — 13 December 2026
 
 - **Version:** `1.4.0`, merged into `main`. The validated package-source commit is `0af512a04e20f2b43e3c675c59f43385db6c5496`; PR #33 subsequently refreshed the release hand-off documentation without changing extension code.
-- **Latest main validation:** [GitHub Actions run #781](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710) completed successfully on the current `main` commit. All seven jobs passed: source/tests/package build, Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX.
+- **Latest package validation:** [GitHub Actions run #781](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710) completed successfully for the validated package-source commit. All seven jobs passed: source/tests/package build, Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX.
 - **Service images:** all 48 service rows plus the shared Workspace row have image mappings. The 49 mappings use 39 unique local image files: 29 SVGs and 10 PNGs. Labs experiments on the same hostname share that site's favicon. The extension loads local files only at runtime.
 - **Permissions:** the packaged manifest requests only `storage`; it has no broad host permission. Its content-script match patterns are restricted to the supported HTTPS service hosts and routes.
 - **Automated tests:** run #781 reported 125 tests: 123 passed, 0 failed and 2 skipped; all six browser jobs also passed.
