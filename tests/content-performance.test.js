@@ -101,7 +101,7 @@ test("starts hiding at document_start and scans synchronously before reading sav
   const loadSettingsDefinition = contentScript.indexOf("  function loadSettings()");
   assert.ok(immediateBootstrap >= 0 && settingsLoadCall > immediateBootstrap,
     "The content script must synchronously initialise before invoking the saved-settings read.");
-  assert.ok(immediateScan.includes("scan(document.documentElement)"),
+  assert.ok(immediateScan.includes("rescanKnownRoots()"),
     "The page must be scanned immediately with safe hide-by-default settings.");
   assert.ok(loadSettingsDefinition >= 0 && loadSettingsDefinition < immediateBootstrap,
     "The async settings reader must be defined before the synchronous bootstrap invokes it.");
@@ -128,4 +128,18 @@ test("runs delayed verification and asks the extension worker for a single reloa
   assert.match(contentScript, /shouldHideElement\(/);
   assert.match(contentScript, /AI_FEATURE_HIDER_RELOAD_FALLBACK/);
   assert.match(contentScript, /userHasInteracted/);
+});
+
+
+test("does not run an automatic reload after the user starts interacting with the page", () => {
+  assert.match(contentScript, /function cancelRecoveryForInteraction\(/);
+  assert.match(contentScript, /if \(recoveryRequested \|\| userHasInteracted\) return;/);
+  assert.match(contentScript, /document\.addEventListener\(eventName, cancelRecoveryForInteraction/);
+  assert.match(contentScript, /\["pointerdown", "keydown", "beforeinput", "input", "change", "submit"\]/);
+});
+
+test("verifies rendered visibility, not only the extension marker, before deciding live hiding failed", () => {
+  assert.match(contentScript, /function isActuallyHidden\(/);
+  assert.match(contentScript, /getComputedStyle\(/);
+  assert.match(contentScript, /!isActuallyHidden\(element\)/);
 });
