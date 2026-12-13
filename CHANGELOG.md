@@ -4,7 +4,7 @@
 - Limit matcher text reads to candidate controls and explicit heading-led AI panels rather than generic large page containers.
 - Verify rendered visibility, not only the extension's marker attribute, before deciding that live hiding failed.
 - Keep the live method first. After a short verification window, request one automatic reload only when an enabled AI feature is still visible, the page is on a manifest-supported HTTPS route and the user has not interacted with the page.
-- Move reload handling into a Manifest V3 service worker and persist a per-tab/per-URL attempt guard in browser session storage, so service-worker restarts cannot cause an automatic reload loop.
+- Move reload handling into a Manifest V3 service worker and persist a per-tab/per-host attempt guard in browser session storage, so service-worker restarts cannot cause an automatic reload loop.
 - Preserve all existing service and feature switches. Normal feature changes still update already-open pages live without reloading them; the reload is only a last-resort recovery.
 - Add regression coverage for batched scans, actual visibility verification, user-interaction protection, supported-route allowlisting and the one-attempt reload guard.
 
