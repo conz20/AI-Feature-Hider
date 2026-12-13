@@ -143,7 +143,7 @@ test("release package stages and verifies the automatic reload recovery worker",
 test("release package stages and verifies every manifest-declared content script", () => {
   const script = fs.readFileSync(path.join(__dirname, "..", "scripts", "package.sh"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"));
-  const copyCommand = script.split("\\n").find((line) =>
+  const copyCommand = script.split("\n").find((line) =>
     line.startsWith('cp "$ROOT_DIR/src/storage.js"')
   );
   assert.ok(copyCommand, "The package staging command must explicitly copy source scripts.");

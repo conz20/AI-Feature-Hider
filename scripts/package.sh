@@ -56,7 +56,7 @@ node - "$STAGE_DIR/manifest.json" "$ARCHIVE_CONTENTS_FILE" <<'NODE'
 const fs = require("node:fs");
 const [manifestPath, archiveListingPath] = process.argv.slice(2);
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-const archived = new Set(fs.readFileSync(archiveListingPath, "utf8").split(/\\r?\\n/).filter(Boolean));
+const archived = new Set(fs.readFileSync(archiveListingPath, "utf8").split(/\r?\n/).filter(Boolean));
 const required = new Set();
 for (const script of manifest.content_scripts || []) {
   for (const file of [...(script.js || []), ...(script.css || [])]) required.add(file);
