@@ -4,7 +4,12 @@
   if (globalThis.__AI_FEATURE_HIDER_CONTENT_SCRIPT_STARTED) return;
 
   if (!document.documentElement) {
-    document.addEventListener("DOMContentLoaded", startHideGeminiContentScript, { once: true });
+    const waitForDocumentElement = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      waitForDocumentElement.disconnect();
+      startHideGeminiContentScript();
+    });
+    waitForDocumentElement.observe(document, { childList: true });
     return;
   }
 
@@ -163,6 +168,9 @@
 
   function addLabelledCandidates(node, roots) {
     let current = node && node.nodeType === Node.ELEMENT_NODE ? node : node && node.parentElement;
+    const scope = current && typeof current.getRootNode === "function"
+      ? current.getRootNode()
+      : document;
     const referencedIds = new Set();
     while (current) {
       if (current.id) referencedIds.add(current.id);
@@ -170,9 +178,6 @@
     }
 
     if (referencedIds.size === 0) return;
-    const scope = current && typeof current.getRootNode === "function"
-      ? current.getRootNode()
-      : document;
     if (!scope || typeof scope.querySelectorAll !== "function") return;
 
     const selectors = [];
