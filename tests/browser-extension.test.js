@@ -190,12 +190,33 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       const host = document.createElement("div");
       host.id = "shadow-ai-host";
       const shadow = host.attachShadow({ mode: "open" });
+      const label = document.createElement("span");
+      label.id = "shadow-ai-label";
+      label.textContent = "Help me write";
       const control = document.createElement("button");
       control.id = "shadow-ai-control";
-      control.setAttribute("aria-label", "Help me write");
-      control.textContent = "Help me write";
-      shadow.append(control);
+      control.setAttribute("aria-labelledby", label.id);
+      shadow.append(label, control);
       document.body.append(host);
+    });
+    await gmail.waitForFunction(() => {
+      const control = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
+      return control && control.getAttribute("data-hide-gemini-google-workspace") === "true";
+    });
+    assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), false);
+
+    // A text-only ARIA label inside the shadow root must update its control
+    // immediately in both directions as Google components change their names.
+    await gmail.locator("#shadow-ai-host").evaluate((host) => {
+      host.shadowRoot.querySelector("#shadow-ai-label").textContent = "Save";
+    });
+    await gmail.waitForFunction(() => {
+      const control = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
+      return control && !control.hasAttribute("data-hide-gemini-google-workspace");
+    });
+    assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), true);
+    await gmail.locator("#shadow-ai-host").evaluate((host) => {
+      host.shadowRoot.querySelector("#shadow-ai-label").textContent = "Help me write";
     });
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
