@@ -6,6 +6,9 @@
 - Keep Normal Google Search as the default; pausing the extension also pauses the Web filter behaviour.
 - Disclose that Google's Web filter may omit images, video, shopping and other rich result types, and that search terms are not read, stored or sent to the extension developer.
 - Add regression tests for supported form changes, duplicate parameters, invalid forms, service boundaries, pause state and the settings UI.
+- Hide Gmail's **Describe your change** editing bar through the existing Compose switch, without hiding ordinary Gmail change actions.
+- Expand Gemini Advanced, Pro and Google One AI Premium promotion detection, controlled by the existing other-AI feature switch.
+- Fix the release packager to stage every manifest-declared script and verify all manifest-referenced runtime files exist in the ZIP.
 
 ## 1.5.0 - Free Pause and Resume controls
 

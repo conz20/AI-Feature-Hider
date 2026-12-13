@@ -17,7 +17,7 @@ const GROUPS = [
     ["shoppingTryOn", "AI virtual try-on", "Hide AI-generated clothing try-on in Google Shopping."]
   ]],
   ["Gmail", [
-    ["compose", "Help me write and AI replies", "Hide writing, proofreading, suggested replies and AI editing."],
+    ["compose", "Help me write and AI replies", "Hide writing, proofreading, suggested replies, AI editing and the Describe your change bar."],
     ["gmailInbox", "AI Inbox and summaries", "Hide AI Inbox, Suggested to-dos, Topics to catch up on, Bundled for you, priority tasks and email summaries."],
     ["gmailVoice", "Gmail Live and voice AI", "Hide voice conversations with Gmail and AI voice controls."],
     ["gmailSchedule", "Help me schedule in Gmail", "Hide AI meeting-time suggestions inside Gmail."]

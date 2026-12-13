@@ -151,3 +151,11 @@ Automated tests exercise representative HTML and accessibility patterns, but the
 - Select **Pause hiding** and confirm the Web filter is temporarily inactive. Resume and confirm the saved Search mode works again.
 - Change back to **Normal Google Search** and confirm no Web-filter field is added.
 - Search terms are not read or saved by this feature. A normal Search request is still submitted to Google by the browser.
+
+
+## Gmail editing bar and Gemini offer coverage
+
+- Confirm **Describe your change** is hidden when the Gmail Compose feature is enabled.
+- Turn off only the Compose feature and confirm the bar becomes visible even when other AI features remain hidden.
+- Confirm ordinary Gmail buttons labelled **Change** remain visible.
+- Confirm Gemini Advanced, Gemini Pro, Gemini trial and Google One AI Premium promotion labels are hidden by the other-AI switch and return when that switch is disabled.

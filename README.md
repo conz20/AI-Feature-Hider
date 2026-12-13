@@ -47,7 +47,7 @@ The 89 individual feature switches cover:
 |---|---|
 | Shared Google AI controls | Gemini side panels, Ask Gemini buttons, the Gemini agent, personal/team minis and agent hand-off actions, and other clearly labelled AI controls |
 | Google Search | AI Overviews and answers, AI Mode, Personal Intelligence |
-| Gmail | Help me write, proofreading and AI replies, AI Inbox, Suggested to-dos, Topics to catch up on, Bundled for you and summaries, Gmail Live and voice AI, Help me schedule, Gemini agent and personal/team minis |
+| Gmail | Help me write, Describe your change editing bar, proofreading and AI replies, AI Inbox, Gemini upgrade offers, Suggested to-dos, Topics to catch up on, Bundled for you and summaries, Gmail Live and voice AI, Help me schedule, Gemini agent and personal/team minis |
 | Google Drive | Ask Gemini, Gemini context-menu actions, AI Overviews and file summaries, audio overviews, Catch me up, Organize my files, Gemini agent and minis |
 | Google Docs | AI writing and editing, Refine, AI menu entries, generated audio, personalized documents, summaries, AI content and images, Gemini agent and minis |
 | Google Sheets | AI function, AI columns, Fill with Gemini, enhanced Smart Fill, Canvas, AI analysis and generated insights, Gemini agent and minis |
