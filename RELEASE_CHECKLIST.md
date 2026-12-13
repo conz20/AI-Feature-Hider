@@ -1,10 +1,10 @@
-# 1.4.0 release readiness checklist
+# 1.4.1 release readiness checklist
 
-**Release state: IMPLEMENTATION COMPLETE — OWNER SUBMISSION PENDING**
+**Release state: ICON UPDATE UNDER REVIEW — OWNER SUBMISSION PENDING**
 
-Verified on **13 December 2026 (Australia/Sydney)**. The final implementation, AI Feature Hider identity and release-documentation cleanup are merged into `main` at `0af512a04e20f2b43e3c675c59f43385db6c5496`.
+Updated on **14 December 2026 (Australia/Sydney)**. The crossed-spark toolbar icon and version 1.4.1 are being reviewed on a separate branch; the previous 1.4.0 main build remains the last fully validated package.
 
-## Final main-branch verification
+## Previous 1.4.0 main-branch verification
 
 - [x] PR #26 merged: refreshed Gemini, Google AI Studio and Gemini Notebook artwork with explicit colours.
 - [x] PR #27 merged: local images for all 48 service rows and the shared Workspace row, plus corrected Flow artwork and Chrome Web Store promo.
@@ -16,7 +16,7 @@ Verified on **13 December 2026 (Australia/Sydney)**. The final implementation, A
 - [x] The current run #781 store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) contains the 440×280 promotional PNG and four extension screenshots.
 - [x] README and release notes record the final merged state and exact package checksum.
 
-## Final post-merge main verification — run #781
+## Previous 1.4.0 post-merge verification — run #781
 
 - [x] Final release hand-off documentation synchronized on `main` at commit `0af512a04e20f2b43e3c675c59f43385db6c5496` (following PR #31's earlier merge).
 - [x] Post-merge GitHub Actions run #781 passed all seven jobs: source/tests/package build plus Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX.
@@ -25,7 +25,7 @@ Verified on **13 December 2026 (Australia/Sydney)**. The final implementation, A
 - [x] SHA-256 verified against the artifact sidecar: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54`.
 - [x] Updated privacy-policy links inside both packaged settings views point to `https://github.com/conz20/AI-Feature-Hider/blob/main/PRIVACY.md`.
 - [x] Main store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) downloaded. The promo is 440×280; both settings screenshots are 1280×800; both popup previews are 360×600.
-## Still required before Chrome Web Store submission
+## 1.4.1 icon-update checks and remaining store gates
 
 - [ ] Perform real Google-page checks in all six target browsers, recording browser version, operating system and installation method. The automated matrix uses local synthetic page fixtures; it does not log into or test real Google accounts.
 - [ ] Confirm the written approval document covers the exact service marks, icons and public extension distribution. The repository records that the owner said approval exists, but the approval document has not been added to the repository or reviewed here.
@@ -192,3 +192,12 @@ See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) for the officia
 - [x] Re-ran the full test suite, package checksum validation and six-browser matrix after the AI Feature Hider name and final listing wording changes (run #781).
 
 See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) for source guidance and history. The proposed title is a compatibility reference rather than a Google-branded product name; trademark review and written artwork permission remain separate owner responsibilities. The teal and warm-neutral palette remain the extension's own visual identity; service images are used only for identification and must remain within the scope of the owner's written permission.
+
+
+## 1.4.1 crossed-spark toolbar icon update
+
+- [x] Replaced the browser toolbar icon artwork at 16, 32, 48 and 128 pixels with the original crossed-spark AI-hiding mark.
+- [x] Kept the icon fully within AI Feature Hider's own teal and warm-ivory identity; it does not reproduce Google's Gemini logo.
+- [x] Updated the browser toolbar tooltip to **AI Feature Hider — Hide Google AI**.
+- [x] Bumped the extension and package version to 1.4.1 so the browser and Chrome Web Store recognise it as an update.
+- [ ] Validate the 1.4.1 package and six-browser matrix before replacing the previously validated 1.4.0 download.

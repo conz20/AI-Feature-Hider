@@ -39,7 +39,7 @@ test("normalises release ZIP timestamps and sorts archive entries", () => {
 
 test("writes a SHA-256 sidecar for the exact release archive", () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "hide-gemini-checksum-"));
-  const archivePath = path.join(tempDir, "ai-feature-hider-1.4.0.zip");
+  const archivePath = path.join(tempDir, "ai-feature-hider-1.4.1.zip");
   const checksumPath = path.join(tempDir, "SHA256SUMS.txt");
   const archiveBytes = Buffer.from("test release archive bytes", "utf8");
 

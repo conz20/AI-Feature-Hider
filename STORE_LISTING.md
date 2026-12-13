@@ -1,10 +1,10 @@
 # Chrome Web Store listing draft
 
-> **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The current `main` package and listing images were rebuilt and passed all seven automated jobs in run #781; complete the owner-only store checks before submission. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+> **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The previous 1.4.0 `main` package and listing images passed all seven automated jobs in run #781. The proposed 1.4.1 crossed-spark toolbar icon update must pass its own complete package and six-browser validation before submission. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-**Status:** the 1.4.0 source implementation, AI Feature Hider identity and repository-link cleanup are merged into `main`. Post-merge GitHub Actions run #781 passed all seven jobs. The exact main-branch package and listing images have been downloaded and checked. The Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
+**Status:** 1.4.1 is the proposed crossed-spark toolbar-icon update. It remains under review until its updated package and all six browser checks pass. The previous 1.4.0 package is validated; the Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
 
-## Verified main-branch release files — run #781, 13 December 2026
+## Previous verified main-branch release files — run #781, 13 December 2026
 
 - Main commit: `0af512a04e20f2b43e3c675c59f43385db6c5496`.
 - GitHub Actions run #781: all seven jobs passed; 125 Node test entries (123 passed, 0 failed, 2 skipped).
@@ -76,7 +76,7 @@ The dashboard must also describe the `storage`, `activeTab` and `scripting` perm
 
 ## Supported Chrome Web Store browsers
 
-There is one planned store listing: the Google Chrome Web Store. The planned 1.4.0 package targets these six desktop Chromium browsers:
+There is one planned store listing: the Google Chrome Web Store. The planned 1.4.1 package targets these six desktop Chromium browsers:
 
 - Google Chrome
 - Microsoft Edge
@@ -95,7 +95,7 @@ Official installation references:
 - Vivaldi: https://help.vivaldi.com/desktop/appearance-customization/extensions/
 - Opera One and Opera GX: https://help.opera.com/en/latest/customization/
 
-Firefox, Safari, Arc, Zen, LibreWolf, Waterfox and Floorp are not 1.4.0 release targets. Other browser-family builds will be considered as separate future extension projects.
+Firefox, Safari, Arc, Zen, LibreWolf, Waterfox and Floorp are not 1.4.1 release targets. Other browser-family builds will be considered as separate future extension projects.
 
 ## Store images
 

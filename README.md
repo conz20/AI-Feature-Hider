@@ -6,23 +6,23 @@ The only planned store listing is the **Google Chrome Web Store**. No separate e
 
 This repository is completely independent. Its source code, issues, version history, settings, releases and maintenance stay in this repository alone.
 
-## Current status — 13 December 2026
+## Current status — 14 December 2026
 
-- **Version:** `1.4.0`, merged into `main`. The validated package-source commit is `0af512a04e20f2b43e3c675c59f43385db6c5496`; PR #33 subsequently refreshed the release hand-off documentation without changing extension code.
-- **Latest package validation:** [GitHub Actions run #781](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710) completed successfully for the validated package-source commit. All seven jobs passed: source/tests/package build, Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX.
+- **Version:** `1.4.1` is the crossed-spark toolbar-icon update. It follows the validated `1.4.0` release and remains under review until its updated package passes the complete validation workflow.
+- **Previous package validation:** version `1.4.0` passed all seven jobs in [GitHub Actions run #781](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710). The new icon and version `1.4.1` are being validated separately.
 - **Service images:** all 48 service rows plus the shared Workspace row have image mappings. The 49 mappings use 39 unique local image files: 29 SVGs and 10 PNGs. Labs experiments on the same hostname share that site's favicon. The extension loads local files only at runtime.
 - **Permissions:** the manifest requests `storage`, `activeTab` and `scripting`, and declares no separate broad `host_permissions`. When you open the toolbar popup, `activeTab` provides temporary access to the current tab; the helper checks that its HTTPS URL is already covered by the manifest's supported-service patterns before injecting the same local content script and CSS. It never injects into unrelated sites.
 - **Automated tests:** run #781 reported 125 tests: 123 passed, 0 failed and 2 skipped; all six browser jobs also passed.
-- **Main package:** [Actions artifact #16624197478](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16624197478). Inner ZIP: `ai-feature-hider-1.4.0.zip`; SHA-256: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54` (verified against its checksum file).
+- **Previous main package:** artifact #16624197478 contains `ai-feature-hider-1.4.0.zip`; it remains the last validated package until the 1.4.1 icon update completes its full build.
 - **Main store images:** [Actions artifact #16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) contains the 440×280 promotional image, two 1280×800 settings screenshots and two 360×600 popup previews. All five PNG dimensions were checked.
 - **Not yet published:** the Chrome Web Store listing has not been submitted or approved, and no public GitHub release tag has been created. The browser matrix uses automated local page fixtures; it is not a substitute for real Google-page checks or post-publication installation tests.
 - **Owner release gates:** retain written permission for any third-party product marks used (or remove marks not covered), confirm the privacy/support links while signed out, complete the developer-dashboard privacy and distribution declarations, and submit the listing. See [STORE_LISTING.md](STORE_LISTING.md), [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 The repository is public and independently maintained. Its source code, issues, settings, version history and maintenance remain separate from other projects.
 
-## Toolbar popup, full settings page, 48 product/service switches and 89 individual feature switches
+## Toolbar icon, popup, full settings page, 48 product/service switches and 89 individual feature switches
 
-The settings list is arranged in the following 13 groups, in this order: Search and shopping; Gmail; YouTube; Creator tools; Maps; Photos; Google Workspace; Business; Analytics; Developer tools; Cloud; Google AI apps; and Labs and experiments. Shared Gemini controls remain in their own separate section. Every service keeps its existing Hide all switch and individual feature dropdown. Each service and family displays a plain-language status: **All hidden**, **Some hidden** or **All visible**. The category grouping is presentation only and does not change saved setting keys or remove any existing feature. **On means hide; off means show.**
+The toolbar icon now uses an original crossed-spark mark: an ivory AI-style sparkle crossed by a teal diagonal line on a deep teal background. It communicates that AI features are being hidden without copying the Gemini logo or using a Google product mark. The settings list is arranged in the following 13 groups, in this order: Search and shopping; Gmail; YouTube; Creator tools; Maps; Photos; Google Workspace; Business; Analytics; Developer tools; Cloud; Google AI apps; and Labs and experiments. Shared Gemini controls remain in their own separate section. Every service keeps its existing Hide all switch and individual feature dropdown. Each service and family displays a plain-language status: **All hidden**, **Some hidden** or **All visible**. The category grouping is presentation only and does not change saved setting keys or remove any existing feature. **On means hide; off means show.**
 
 The toolbar popup is the quick-control page, fixed to a compact **360×600-pixel** size. It contains the global Hide all switch and all 48 product/service Hide all switches. Each product has its own dropdown containing its individual feature switches (89 in total across products and shared controls). Dropdowns start expanded, and the list scrolls vertically within the popup. The full settings page uses the same product-by-product arrangement. Select **Open full settings** to open the separate single-column options page, which flows normally and is capped at 720 pixels wide. Both views share browser storage, listen for changes made in the other settings view and update supported pages that are already open. When both views are open, their switches update in place without rebuilding the interface.
 
@@ -175,15 +175,15 @@ The planned release is one Chromium Manifest V3 extension package, with one Goog
 
 Yes means the browser vendor provides a desktop version for that operating system. The GitHub Actions matrix checks the Linux vendor builds of Edge, Brave, Vivaldi, Opera One and Opera GX, plus Google's official Chrome for Testing build on the stable Chrome engine. Live Google-page checks and post-publication installation from the Chrome Web Store in retail Chrome remain outstanding.
 
-**Compatibility notes:** Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX are the six named targets for the planned 1.4.0 Chromium release. Arc and standalone Chromium builds are not targets. Firefox, Safari and other non-Chromium families are reserved for separate future extension projects, not this 1.4.0 release. A browser's ability to install Chrome Web Store extensions does not prove that this extension itself works correctly there.
+**Compatibility notes:** Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX are the six named targets for the planned 1.4.1 Chromium release. Arc and standalone Chromium builds are not targets. Firefox, Safari and other non-Chromium families are reserved for separate future extension projects, not this 1.4.1 release. A browser's ability to install Chrome Web Store extensions does not prove that this extension itself works correctly there.
 
 The Chrome Web Store is the only planned extension-store listing. Edge, Brave and Vivaldi each document Chrome Web Store installation. Opera's official help currently says to install the **Install Chrome extensions** add-on from Opera's add-ons store before choosing **Add to Opera** in the Chrome Web Store. Follow the instructions shown by the exact Opera version being tested ([Opera help](https://help.opera.com/en/latest/customization/)). Opera GX is officially available on Linux as well as macOS and Windows ([Opera GX for Linux](https://www.opera.com/gx/linux), [Opera's Linux announcement](https://press.opera.com/2026/03/19/opera-gx-gaming-browser-lands-on-linux/)).
 
 Arc and standalone Chromium builds are not targets. Firefox, Safari and other non-Chromium browser families are not part of this release. They are reserved for separate future extension projects, with their own packages, testing and distribution.
 
-## Future separate browser projects (not part of 1.4.0)
+## Future separate browser projects (not part of 1.4.1)
 
-These browsers are recorded as possible **separate future extension projects or ports**. They are not targets for the current 1.4.0 release, are not included in its Chrome Web Store package, and are not being described as supported. Each future version would need its own compatible build, testing and distribution route.
+These browsers are recorded as possible **separate future extension projects or ports**. They are not targets for the current 1.4.1 release, are not included in its Chrome Web Store package, and are not being described as supported. Each future version would need its own compatible build, testing and distribution route.
 
 | Future browser project | macOS | Windows | Linux | Separate distribution route to investigate |
 |---|:---:|:---:|:---:|---|

@@ -201,7 +201,7 @@ test("uses Manifest V3 and the expected extension identity", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "AI Feature Hider for Google Workspace™");
   assert.equal(manifest.short_name, "AI Feature Hider");
-  assert.equal(manifest.version, "1.4.0");
+  assert.equal(manifest.version, "1.4.1");
 });
 
 test("includes the required extension icon sizes", () => {
@@ -216,6 +216,7 @@ test("includes the required extension icon sizes", () => {
     assert.ok(manifest.icons[String(size)], "Manifest is missing the " + size + "px icon");
   }
   assert.equal(manifest.action.default_icon, "icons/icon-32.png");
+  assert.equal(manifest.action.default_title, "AI Feature Hider — Hide Google AI");
 });
 
 test("covers every Google Search domain in Google's published supported-domain list", () => {
