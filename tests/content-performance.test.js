@@ -78,3 +78,20 @@ test("deduplicates ancestor IDs and resolves matching ARIA references in one loo
   assert.equal(receivedSelector, expectedSelector);
   assert.deepEqual(Array.from(roots), [labelledCandidate, describedCandidate]);
 });
+
+
+test("starts hiding at document_start and scans synchronously before reading saved settings", () => {
+  const manifest = JSON.parse(readFileSync(join(__dirname, "..", "manifest.json"), "utf8"));
+  const contentScriptEntry = manifest.content_scripts.find((entry) =>
+    Array.isArray(entry.js) && entry.js.includes("src/content.js")
+  );
+  assert.ok(contentScriptEntry, "The content script must be declared in the extension manifest.");
+  assert.equal(contentScriptEntry.run_at, "document_start");
+
+  const immediateBootstrap = contentScript.indexOf(
+    "  updatePageVisibility();\\n  scan(document.documentElement);\\n  loadSettings();"
+  );
+  const asyncStorageRead = contentScript.indexOf("storageSelection.area.get('hideGeminiSettings'");
+  assert.ok(immediateBootstrap >= 0, "The page must be scanned immediately with safe hide-by-default settings.");
+  assert.ok(asyncStorageRead > immediateBootstrap, "Saved preferences may override the initial scan only after it has run.");
+});
