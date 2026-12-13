@@ -247,10 +247,12 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     await popup.locator("#feature-compose").check();
     await gmail.waitForFunction(() => {
       const lightDomControl = document.querySelector("#ai-added-while-visible");
+      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+    }, { timeout: 10000 });
+    await gmail.waitForFunction(() => {
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
-      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
-        shadowControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
-    });
+      return shadowControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+    }, { timeout: 10000 });
     assert.equal(await gmail.locator("#ai-added-while-visible").isVisible(), false);
     assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), false);
 
