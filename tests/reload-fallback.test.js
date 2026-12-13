@@ -2,13 +2,24 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createReloadFallbackHandler } = require("../src/background.js");
+const { matchesSupportedUrl, createReloadFallbackHandler } = require("../src/background.js");
+
+const testManifest = {
+  content_scripts: [{
+    matches: [
+      "https://mail.google.com/*",
+      "https://drive.google.com/*",
+      "https://docs.google.com/*",
+      "https://www.google.com/search*"
+    ]
+  }]
+};
 
 function createBrowserApi() {
   const stored = new Map();
   const reloads = [];
   const browserApi = {
-    runtime: { lastError: null },
+    runtime: { lastError: null, getManifest: () => testManifest },
     storage: {
       session: {
         get(key, callback) {
@@ -67,6 +78,10 @@ test("does not reload unsupported, untrusted or incomplete messages", async () =
     { reloaded: false, reason: "unsupported-sender" }
   );
   assert.deepEqual(
+    await handle({ type: "AI_FEATURE_HIDER_RELOAD_FALLBACK" }, { tab: { id: 1, url: "https://evil.example/" } }),
+    { reloaded: false, reason: "unsupported-sender" }
+  );
+  assert.deepEqual(
     await handle({ type: "AI_FEATURE_HIDER_RELOAD_FALLBACK" }, {}),
     { reloaded: false, reason: "unsupported-sender" }
   );
@@ -75,6 +90,7 @@ test("does not reload unsupported, untrusted or incomplete messages", async () =
 
 test("fails safely without session storage rather than risking a reload loop", async () => {
   const browserApi = {
+    runtime: { getManifest: () => testManifest },
     tabs: { reload() { assert.fail("The tab must not reload without a persistent one-attempt guard."); } }
   };
   const handle = createReloadFallbackHandler(browserApi);
@@ -84,4 +100,14 @@ test("fails safely without session storage rather than risking a reload loop", a
   );
 
   assert.deepEqual(result, { reloaded: false, reason: "session-storage-unavailable" });
+});
+
+
+test("accepts only exact HTTPS hosts and routes declared by the extension manifest", () => {
+  assert.equal(matchesSupportedUrl("https://mail.google.com/mail/u/0/", testManifest), true);
+  assert.equal(matchesSupportedUrl("https://www.google.com/search?q=gemini", testManifest), true);
+  assert.equal(matchesSupportedUrl("https://www.google.com/maps", testManifest), false);
+  assert.equal(matchesSupportedUrl("https://evil.example/", testManifest), false);
+  assert.equal(matchesSupportedUrl("http://mail.google.com/", testManifest), false);
+  assert.equal(matchesSupportedUrl("https://mail.google.com.evil.example/", testManifest), false);
 });
