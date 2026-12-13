@@ -290,14 +290,14 @@ test("preserves the other explicitly supported Google services", () => {
   ]) assert.ok(contentScript.matches.includes(pattern), `Missing ${pattern}`);
 });
 
-test("requests only local storage and wires the single popup", () => {
-  assert.deepEqual(manifest.permissions, ["storage"]);
+test("uses active-tab-only injection permissions plus local storage", () => {
+  assert.deepEqual(manifest.permissions, ["activeTab", "scripting", "storage"]);
   assert.equal(manifest.optional_permissions, undefined);
   assert.equal(manifest.action.default_popup, "popup.html");
   assert.equal(manifest.host_permissions, undefined);
 });
 
-test("loads the storage adapter before the matcher and content script without a background worker", () => {
+test("loads the storage adapter and active-tab helper before the popup without a background worker", () => {
   const popup = readFileSync(join(__dirname, "..", "popup.html"), "utf8");
   const [contentScript] = manifest.content_scripts;
   assert.deepEqual(contentScript.js, ["src/storage.js", "src/gemini-matcher.js", "src/content.js"]);
