@@ -277,6 +277,25 @@
     });
   }
 
+  function isActuallyHidden(element) {
+    if (!element || !element.isConnected) return true;
+    if (element.getAttribute(HIDDEN_ATTRIBUTE) !== "true") return false;
+    if (typeof globalThis.getComputedStyle !== "function") return true;
+    const style = globalThis.getComputedStyle(element);
+    return style.display === "none" || style.visibility === "hidden" ||
+      (typeof element.getClientRects === "function" && element.getClientRects().length === 0);
+  }
+
+  function isWholePageActuallyHidden() {
+    const children = document.body ? Array.from(document.body.children) : [];
+    if (children.length === 0 || typeof globalThis.getComputedStyle !== "function") return false;
+    return children.every((element) => {
+      const style = globalThis.getComputedStyle(element);
+      return style.visibility === "hidden" || style.display === "none" ||
+        (typeof element.getClientRects === "function" && element.getClientRects().length === 0);
+    });
+  }
+
   function hasUnhiddenMatches(root) {
     if (!root || typeof root.querySelectorAll !== "function") return false;
     const candidates = new Set();
@@ -299,7 +318,7 @@
 
     for (const element of candidates) {
       if (matcher.shouldHideElement(element, getPageContext(), settings) &&
-          element.getAttribute(HIDDEN_ATTRIBUTE) !== "true") return true;
+          !isActuallyHidden(element)) return true;
     }
     return false;
   }
@@ -312,12 +331,11 @@
 
   function verifyAndRecover() {
     if (recoveryRequested || userHasInteracted) return;
-    rescanKnownRoots();
-
     const shouldHidePage = typeof matcher.shouldHidePage === "function" &&
       matcher.shouldHidePage(getPageContext(), settings);
     const unresolved = (shouldHidePage &&
-      document.documentElement.getAttribute(HIDDEN_PAGE_ATTRIBUTE) !== "true") ||
+      (document.documentElement.getAttribute(HIDDEN_PAGE_ATTRIBUTE) !== "true" ||
+        !isWholePageActuallyHidden())) ||
       hasUnhiddenMatches(document.documentElement) ||
       Array.from(observedShadowRoots).some((shadowRoot) =>
         shadowRoot.host && shadowRoot.host.isConnected && hasUnhiddenMatches(shadowRoot)
