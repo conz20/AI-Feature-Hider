@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2 - Gemini sparkle with red slash (under validation)
+
+- Replaced the superseded custom crossed-spark toolbar draft with the recognisable four-point multicolour Gemini sparkle and a separate red diagonal slash overlay on a white background.
+- Added editable SVG source and regenerated the 16, 32, 48 and 128 pixel toolbar PNGs.
+- Updated the manifest, package metadata and regression test to version 1.4.2.
+- No service switches, individual feature switches, saved settings, permissions, website matching or hiding behaviour changed. The 1.4.0 package remains the last fully validated release until the new package passes CI.
+- The owner must confirm that written approval covers the Gemini mark and the additional slash overlay in a publicly distributed browser extension.
+
+
 ## 1.4.0 - Expanded Google AI controls and settings
 
 - Added local service-identification artwork for all 48 service rows plus the shared Workspace row. The 49 mappings resolve to 39 unique local image files (29 SVGs and 10 PNGs); the package loads these local assets at runtime.
