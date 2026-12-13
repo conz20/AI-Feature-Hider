@@ -63,7 +63,7 @@ test("submit listener applies Web mode only to active, unpaused Google Search se
   } };
   let settings = { searchMode: "normal", paused: false };
   let context = { hostname: "www.google.com", pathname: "/" };
-  const matcher = { serviceFor(value) { return /^google\./.test(value.hostname) ? "search" : null; } };
+  const matcher = { serviceFor(value) { return /^(?:www\.)?google\./.test(value.hostname) ? "search" : null; } };
   installSearchModeListener(document, () => settings, () => context,
     () => "https://www.google.com/", matcher);
 
