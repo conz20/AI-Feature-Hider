@@ -88,10 +88,14 @@ test("starts hiding at document_start and scans synchronously before reading sav
   assert.ok(contentScriptEntry, "The content script must be declared in the extension manifest.");
   assert.equal(contentScriptEntry.run_at, "document_start");
 
-  const immediateBootstrap = contentScript.indexOf(
-    "  updatePageVisibility();\\n  scan(document.documentElement);\\n  loadSettings();"
-  );
+  const immediateBootstrap = contentScript.lastIndexOf("  updatePageVisibility();");
+  const settingsLoadCall = contentScript.indexOf("  loadSettings();", immediateBootstrap);
+  const immediateScan = contentScript.slice(immediateBootstrap, settingsLoadCall);
   const asyncStorageRead = contentScript.indexOf("storageSelection.area.get('hideGeminiSettings'");
-  assert.ok(immediateBootstrap >= 0, "The page must be scanned immediately with safe hide-by-default settings.");
-  assert.ok(asyncStorageRead > immediateBootstrap, "Saved preferences may override the initial scan only after it has run.");
+  assert.ok(immediateBootstrap >= 0 && settingsLoadCall > immediateBootstrap,
+    "The content script must synchronously initialise before loading preferences.");
+  assert.match(immediateScan, /scan\\(document\\.documentElement\\)/,
+    "The page must be scanned immediately with safe hide-by-default settings.");
+  assert.ok(asyncStorageRead > settingsLoadCall,
+    "Saved preferences may override the initial scan only after it has run.");
 });
