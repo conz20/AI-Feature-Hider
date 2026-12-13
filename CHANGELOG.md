@@ -1,3 +1,11 @@
+## 1.4.3 - Live AI hiding without page reloads (under validation)
+
+- Start the content script at `document_start` and apply a conservative first hide pass synchronously before waiting for saved preferences, reducing the initial flash of AI controls.
+- Continue to apply saved popup/settings changes in the already-open page through the storage change listener; no page reload is used for normal on/off changes.
+- Observe open Shadow DOM as well as the light DOM so clearly labelled controls added by component-based interfaces are detected, hidden and restored.
+- Resolve `aria-labelledby` and `aria-describedby` references within the control's own document or shadow root.
+- Add browser coverage for switching a feature off and on in place, newly inserted controls, open-shadow controls and zero page navigations during toggles.
+
 # Changelog
 
 ## 1.4.2 - Gemini sparkle with red slash (under validation)
