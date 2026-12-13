@@ -185,3 +185,24 @@ test("marks the saved-preference read complete inside its callback before recove
     "The fallback must not evaluate hide/show decisions before saved preferences load.");
   assert.match(loadFunction, /lastError[\s\S]*settingsReady = true;/);
 });
+
+
+test("verifies only recently scanned roots instead of repeatedly traversing the whole page", () => {
+  assert.match(contentScript, /const verificationRoots = new Set\(\)/);
+  const verifyStart = contentScript.indexOf("  function verifyAndRecover() {");
+  const verifyEnd = contentScript.indexOf("\n  function scheduleRecoveryVerification", verifyStart);
+  const verifyBlock = contentScript.slice(verifyStart, verifyEnd);
+  assert.match(verifyBlock, /const rootsToCheck = Array\.from\(verificationRoots\)/);
+  assert.doesNotMatch(verifyBlock, /hasUnhiddenMatches\(document\.documentElement\)\s*\|\|/);
+  const scanSchedule = contentScript.slice(
+    contentScript.indexOf("function scheduleScans(roots) {"),
+    contentScript.indexOf("\n  function isActuallyHidden", contentScript.indexOf("function scheduleScans(roots) {"))
+  );
+  assert.match(scanSchedule, /scheduleRecoveryVerification\(minimalRoots\)/);
+});
+
+test("includes newly observed Shadow DOM roots in the targeted recovery check", () => {
+  const shadowStart = contentScript.indexOf("  function observeOpenShadowRoots(root) {");
+  const shadowEnd = contentScript.indexOf("\n  function scan(root)", shadowStart);
+  assert.match(contentScript.slice(shadowStart, shadowEnd), /verificationRoots\.add\(shadowRoot\)/);
+});
