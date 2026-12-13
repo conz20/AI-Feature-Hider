@@ -206,3 +206,22 @@ test("includes newly observed Shadow DOM roots in the targeted recovery check", 
   const shadowEnd = contentScript.indexOf("\n  function scan(root)", shadowStart);
   assert.match(contentScript.slice(shadowStart, shadowEnd), /verificationRoots\.add\(shadowRoot\)/);
 });
+
+
+test("recovery verification ignores heading-only wrappers the live scanner deliberately leaves visible", () => {
+  const scanStart = contentScript.indexOf("  function updateHeadingPanelContainers(root) {");
+  const scanEnd = contentScript.indexOf("\n  function observeOpenShadowRoots", scanStart);
+  const verifyStart = contentScript.indexOf("  function hasUnhiddenMatches(root) {");
+  const verifyEnd = contentScript.indexOf("\n  function cancelRecoveryForInteraction", verifyStart);
+  const livePanelScan = contentScript.slice(scanStart, scanEnd);
+  const recoveryPanelCheck = contentScript.slice(verifyStart, verifyEnd);
+
+  for (const rule of [
+    /panelText\.length <= headingText\.length \+ 1/,
+    /panelText\.length > 15000/
+  ]) {
+    assert.match(livePanelScan, rule);
+    assert.match(recoveryPanelCheck, rule);
+  }
+  assert.match(recoveryPanelCheck, /candidates\.add\(current\)[\s\S]*break;/);
+});
