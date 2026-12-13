@@ -11,26 +11,32 @@
     }
     if (url.protocol !== "https:") return false;
 
-    const scripts = manifest.content_scripts;
-    return scripts.some((script) => Array.isArray(script.matches) && script.matches.some((pattern) => {
-      const match = /^(https|\\*)://([^/]+)(/.*)$/.exec(pattern);
-      if (!match) return false;
-      const [, schemePattern, hostPattern, pathPattern] = match;
-      if (schemePattern === "https" && url.protocol !== "https:") return false;
+    return manifest.content_scripts.some((script) =>
+      Array.isArray(script.matches) && script.matches.some((pattern) => {
+        const separator = pattern.indexOf("://");
+        if (separator <= 0) return false;
+        const schemePattern = pattern.slice(0, separator);
+        const remainder = pattern.slice(separator + 3);
+        const slash = remainder.indexOf("/");
+        if (slash < 0) return false;
+        const hostPattern = remainder.slice(0, slash).toLowerCase();
+        const pathPattern = remainder.slice(slash);
+        if (schemePattern !== "https") return false;
 
-      const hostname = url.hostname.toLowerCase();
-      const host = hostPattern.toLowerCase();
-      const hostMatches = host === "*" ||
-        (host.startsWith("*.") &&
-          (hostname === host.slice(2) || hostname.endsWith("." + host.slice(2)))) ||
-        hostname === host;
-      if (!hostMatches) return false;
+        const hostname = url.hostname.toLowerCase();
+        const hostMatches = hostPattern === "*" ||
+          (hostPattern.startsWith("*.") &&
+            (hostname === hostPattern.slice(2) || hostname.endsWith("." + hostPattern.slice(2)))) ||
+          hostname === hostPattern;
+        if (!hostMatches) return false;
 
-      const expression = pathPattern
-        .replace(/[.+?^${}()|[\\]\\]/g, "\\\\$&")
-        .replace(/\\*/g, ".*");
-      return new RegExp("^" + expression + "$").test(url.pathname);
-    }));
+        const expression = Array.from(pathPattern, (character) => {
+          if (character === "*") return ".*";
+          return "\\.^$+?()[]{}|".includes(character) ? "\\" + character : character;
+        }).join("");
+        return new RegExp("^" + expression + "$").test(url.pathname);
+      })
+    );
   }
 
   function ensureActiveTabContentScript(browserApi) {
