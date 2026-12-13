@@ -121,7 +121,9 @@ Reference: [Google Chrome Web Store listing image requirements](https://develope
 
 ## Remaining owner actions before submission
 
-1. Pass the automated six-browser vendor-package matrix and complete live Google-page checks in all six target browsers.
+1. Register a Chrome Web Store developer account and complete Google's one-time registration fee. Australia is a supported registration country. Choose the account email carefully because Google says it cannot be changed after account creation.
+2. Enable 2-Step Verification on the developer Google Account; Google requires it before publishing or updating an extension.
+3. Pass the automated six-browser vendor-package matrix and complete live Google-page checks in all six target browsers.
 2. Review the genuine settings screenshots from the GitHub Actions artifact and upload at least one accepted image; capture additional genuine Google-page screenshots only from real tested sessions.
 3. Publish and verify the privacy policy URL, and complete the Chrome Web Store Privacy practices declarations using the final source and package.
 4. Confirm the developer account's required 2-Step Verification, current contact details, support URL and distribution choices.
