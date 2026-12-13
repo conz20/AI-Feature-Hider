@@ -1,17 +1,17 @@
 # Chrome Web Store listing draft
 
-> **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The current `main` package and listing images were rebuilt and passed all seven automated jobs in run #779; complete the owner-only store checks before submission. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+> **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The current `main` package and listing images were rebuilt and passed all seven automated jobs in run #781; complete the owner-only store checks before submission. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-**Status:** the 1.4.0 source implementation, AI Feature Hider identity and repository-link cleanup are merged into `main`. Post-merge GitHub Actions run #779 passed all seven jobs. The exact main-branch package and listing images have been downloaded and checked. The Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
+**Status:** the 1.4.0 source implementation, AI Feature Hider identity and repository-link cleanup are merged into `main`. Post-merge GitHub Actions run #781 passed all seven jobs. The exact main-branch package and listing images have been downloaded and checked. The Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
 
-## Verified main-branch release files — run #779, 13 December 2026
+## Verified main-branch release files — run #781, 13 December 2026
 
-- Main commit: `dd584888d5f06df52d048dc6444852155b564d2b`.
-- GitHub Actions run #779: all seven jobs passed; 125 Node test entries (123 passed, 0 failed, 2 skipped).
-- Package artifact: [#16623857245](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991346190/artifacts/16623857245).
+- Main commit: `0af512a04e20f2b43e3c675c59f43385db6c5496`.
+- GitHub Actions run #781: all seven jobs passed; 125 Node test entries (123 passed, 0 failed, 2 skipped).
+- Package artifact: [#16624197478](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16624197478).
 - Inner ZIP: `ai-feature-hider-1.4.0.zip`.
-- SHA-256: `56c157d62a3007569a276cd0ea18bb5c7b85a3f574b2d8a3a32d3a82a1567cae` (verified against `SHA256SUMS.txt`).
-- Store images: [artifact #16624107670](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991346190/artifacts/16624107670); includes the required 440×280 promo PNG, two 1280×800 settings screenshots and two 360×600 popup previews.
+- SHA-256: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54` (verified against `SHA256SUMS.txt`).
+- Store images: [artifact #16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742); includes the required 440×280 promo PNG, two 1280×800 settings screenshots and two 360×600 popup previews.
 - The package and images are the exact artifacts produced by the post-merge `main` workflow. The Chrome Web Store listing remains a draft; no submission or approval is claimed.
 ## Listing information
 
@@ -95,22 +95,29 @@ Official installation references:
 
 Firefox, Safari, Arc, Zen, LibreWolf, Waterfox and Floorp are not 1.4.0 release targets. Other browser-family builds will be considered as separate future extension projects.
 
-## Required store images
+## Store images
 
-The current Chrome Web Store image guide requires all three of these asset types:
+**Required for a Chrome Web Store listing:**
 
-- **128×128 PNG extension icon:** included in the extension ZIP. The dashboard uses this icon from the package.
-- **440×280 PNG or JPEG small promotional image:** the editable artwork source is [`store-assets/promo.svg`](store-assets/promo.svg). The Chrome job renders it as a 440×280 PNG and includes it in the `chrome-web-store-listing-assets` GitHub Actions artifact. Upload the generated PNG, not the SVG source.
-- **At least one screenshot:** the Chrome job captures two genuine 1280×800 screenshots of the actual extension settings page. Both are included in the same artifact. Chrome Web Store accepts 1280×800 or 640×400 screenshots and allows up to five. A screenshot showing a Google product page must come from a genuine, current browser session; do not present synthetic Google pages, mock-ups, fabricated testimonials or generated images as real product screenshots.
+- **128×128 PNG store icon:** included in the extension package as `icons/icon-128.png`; a separate ready-to-upload copy is included in the assets folder.
+- **At least one 1280×800 screenshot:** the Chrome job captures two screenshots of the actual extension settings interface. Chrome Web Store currently accepts 1280×800 screenshots and allows up to five.
 
-The 1400×560 marquee image is optional. A promotional video is not required by the current image guide.
+**Optional promotional assets:**
 
-The `chrome-web-store-listing-assets` artifact contains:
+- **440×280 PNG or JPEG small promotional tile:** included in the image artifact and upload kit.
+- **1400×560 marquee tile:** optional and not included.
+- **YouTube promotional video:** optional and not included.
+
+The workflow image artifact contains:
 1. `chrome-web-store-small-promo-440x280.png`
 2. `settings-services-1280x800.png`
 3. `settings-features-1280x800.png`
+4. `toolbar-popup-preview-360x600.png`
+5. `toolbar-popup-features-360x600.png`
 
-Reference: [Google Chrome Web Store image requirements](https://developer.chrome.com/docs/webstore/images).
+The 360×600 popup previews are for visual reference only; they are not accepted-size store screenshots. Upload the 1280×800 settings screenshots as the listing screenshots. Do not use synthetic Google pages, mock-ups or fabricated testimonials as real product screenshots.
+
+Reference: [Google Chrome Web Store listing image requirements](https://developer.chrome.com/docs/webstore/cws-dashboard-listing).
 
 ## Remaining owner actions before submission
 
