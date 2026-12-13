@@ -97,7 +97,7 @@
       document,
       () => settings,
       getPageContext,
-      () => globalThis.location ? globalThis.location.href : "",
+      () => globalThis.location ? globalThis.location.origin + globalThis.location.pathname : "",
       matcher
     );
   }
