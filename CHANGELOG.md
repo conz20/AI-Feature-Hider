@@ -1,3 +1,13 @@
+## 1.6.1 - Readable settings and compact hidden AI layout
+
+- Widen the toolbar popup to 400×600 pixels and increase the size of service names, descriptions, product controls and feature labels.
+- Show service descriptions in the toolbar popup instead of hiding them, while retaining a vertically scrollable list with touch/trackpad-friendly scrolling.
+- Increase text, row spacing and control sizes on the full settings page, keeping ordinary page scrolling.
+- Collapse only empty div, section, aside and article wrappers left behind after hiding AI content. Visible neighbouring text, controls, links, media and custom components keep their surrounding result containers visible.
+- Reconcile collapsed wrappers when Google updates, replaces or removes content, so old blank gaps do not remain after live changes or reloads.
+- Keep normal on/off changes live; no page reload is required to clear empty AI layout shells.
+- Add browser regression coverage for a fixed-height AI Overview wrapper, preserved nearby content, readable settings and scrolling to both ends of the popup.
+
 ## 1.6.0 - Optional Google Search Web filter
 
 - Add a separately saved Normal Google Search / Web results only choice to the toolbar popup and full settings page.
