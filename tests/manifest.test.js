@@ -201,7 +201,7 @@ test("uses Manifest V3 and the expected extension identity", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "AI Feature Hider for Google Workspace™");
   assert.equal(manifest.short_name, "AI Feature Hider");
-  assert.equal(manifest.version, "1.4.3");
+  assert.equal(manifest.version, "1.4.4");
 });
 
 test("uses the Gemini sparkle with a separate red blocked slash", () => {
@@ -308,7 +308,7 @@ test("uses active-tab-only injection permissions plus local storage", () => {
   assert.equal(manifest.host_permissions, undefined);
 });
 
-test("loads the storage adapter and active-tab helper before the popup without a background worker", () => {
+test("loads the storage adapter and active-tab helper with the automatic reload-recovery worker", () => {
   const popup = readFileSync(join(__dirname, "..", "popup.html"), "utf8");
   const [contentScript] = manifest.content_scripts;
   assert.deepEqual(contentScript.js, ["src/storage.js", "src/gemini-matcher.js", "src/content.js"]);
@@ -318,7 +318,7 @@ test("loads the storage adapter and active-tab helper before the popup without a
   assert.ok(popup.includes('<script src="src/active-tab.js"></script>'));
   const options = readFileSync(join(__dirname, "..", "options.html"), "utf8");
   assert.ok(options.includes('<script src="src/active-tab.js"></script>'));
-  assert.equal(manifest.background, undefined);
+  assert.deepEqual(manifest.background, { service_worker: "src/background.js" });
 });
 
 test("keeps the Chrome Web Store build free of browser-specific store metadata", () => {
