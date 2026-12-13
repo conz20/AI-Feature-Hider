@@ -39,6 +39,7 @@ jobs:
           node --check src/active-tab.js
           node --check src/gemini-matcher.js
           node --check src/content.js
+          node --check src/background.js
           node --check popup.js
           node --check tests/storage.test.js
           node --check tests/gemini-matcher.test.js
@@ -46,6 +47,7 @@ jobs:
           node --check tests/active-tab-injection.test.js
           node --check tests/browser-extension.test.js
           node --check tests/content-performance.test.js
+          node --check tests/reload-fallback.test.js
           node --check tests/settings-ui.test.js
           node --check tests/vivaldi-extension.test.js
           node --check tests/documentation.test.js

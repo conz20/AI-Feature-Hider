@@ -93,7 +93,16 @@
 
   let settings = { globalGemini: true, services: {} };
   let observer = null;
-  const observedShadowRoots = new WeakSet();
+  const observedShadowRoots = new Set();
+  const pendingScanRoots = new Set();
+  const verificationRoots = new Set();
+  let scanFrame = 0;
+  let recoveryRequested = false;
+  let userHasInteracted = false;
+  let recoveryTimer = null;
+  let settingsReady = false;
+  let recoveryWindowStartedAt = Date.now();
+  const MAX_LIVE_HIDE_WINDOW_MS = 1600;
   const OBSERVER_OPTIONS = {
     subtree: true,
     childList: true,
@@ -109,8 +118,16 @@
     else document.documentElement.removeAttribute(HIDDEN_PAGE_ATTRIBUTE);
   }
 
-  function updateElement(element) {
+  function updateElement(element, panelCandidate = false) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+
+    // Do not read textContent from large non-candidate page containers. Panel
+    // wrappers identified by their AI heading are explicitly opted in below.
+    if (!panelCandidate && typeof element.matches === "function" &&
+        !element.matches(CANDIDATE_SELECTOR)) {
+      if (element.hasAttribute(HIDDEN_ATTRIBUTE)) element.removeAttribute(HIDDEN_ATTRIBUTE);
+      return;
+    }
 
     if (matcher.shouldHideElement(element, getPageContext(), settings)) {
       if (element.getAttribute(HIDDEN_ATTRIBUTE) !== "true") {
@@ -141,7 +158,7 @@
         // small container that also holds the answer, and never walk up to the
         // page-wide main/body container.
         if (panelText.length <= headingText.length + 1 || panelText.length > 15000) continue;
-        updateElement(current);
+        updateElement(current, true);
         break;
       }
     }
@@ -195,27 +212,204 @@
         observedShadowRoots.add(shadowRoot);
         observer.observe(shadowRoot, OBSERVER_OPTIONS);
         installShadowRootStyles(shadowRoot);
+        scan(shadowRoot);
+        verificationRoots.add(shadowRoot);
       }
-
-      // Previously observed roots must still be rescanned when settings change.
-      // Otherwise a control hidden once could remain hidden after its switch is off.
-      scan(shadowRoot);
     }
   }
 
   function scan(root) {
     if (!root || (root.nodeType !== Node.ELEMENT_NODE &&
         root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return;
-    if (root.nodeType === Node.ELEMENT_NODE) updateElement(root);
+    if (root.nodeType === Node.ELEMENT_NODE &&
+        (root.matches(CANDIDATE_SELECTOR) || root.hasAttribute(HIDDEN_ATTRIBUTE))) {
+      updateElement(root);
+    }
     if (typeof root.querySelectorAll !== "function") return;
     root.querySelectorAll(CANDIDATE_SELECTOR).forEach(updateElement);
     updateHeadingPanelContainers(root);
     observeOpenShadowRoots(root);
   }
 
+  function rescanKnownRoots() {
+    // Keep roots already observed separate from newly discovered roots: scan()
+    // handles new roots immediately, so only the pre-existing roots need a
+    // second pass for settings changes.
+    const existingShadowRoots = Array.from(observedShadowRoots);
+    scan(document.documentElement);
+    for (const shadowRoot of existingShadowRoots) {
+      if (!shadowRoot.host || !shadowRoot.host.isConnected) {
+        observedShadowRoots.delete(shadowRoot);
+        continue;
+      }
+      scan(shadowRoot);
+    }
+  }
+
   function nearestCandidate(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return null;
-    return element.closest(CANDIDATE_SELECTOR) || element;
+    return element.closest(CANDIDATE_SELECTOR);
+  }
+
+  function nearestPanelContainer(element) {
+    let current = element && element.nodeType === Node.ELEMENT_NODE
+      ? element
+      : element && element.parentElement;
+    const headingSelector = "h1, h2, h3, h4, [role='heading']";
+    for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
+      const tagName = String(current.tagName || "").toLowerCase();
+      if (tagName !== "div" && tagName !== "section" &&
+          tagName !== "article" && tagName !== "aside") continue;
+      const heading = current.querySelector(headingSelector);
+      if (heading && matcher.shouldHideElement(current, getPageContext(), settings)) return current;
+    }
+    return null;
+  }
+
+  function scheduleScans(roots) {
+    for (const root of roots) {
+      if (root && (root.nodeType === Node.ELEMENT_NODE ||
+          root.nodeType === Node.DOCUMENT_FRAGMENT_NODE)) {
+        pendingScanRoots.add(root);
+      }
+    }
+    if (!pendingScanRoots.size || scanFrame) return;
+
+    scanFrame = requestAnimationFrame(() => {
+      scanFrame = 0;
+      const rootsToScan = Array.from(pendingScanRoots);
+      pendingScanRoots.clear();
+      const minimalRoots = rootsToScan.filter((root) =>
+        !rootsToScan.some((other) => other !== root &&
+          typeof other.contains === "function" && other.contains(root))
+      );
+      for (const root of minimalRoots) scan(root);
+      scheduleRecoveryVerification(minimalRoots);
+    });
+  }
+
+  function isActuallyHidden(element) {
+    if (!element || !element.isConnected) return true;
+    if (element.getAttribute(HIDDEN_ATTRIBUTE) !== "true") return false;
+    if (typeof globalThis.getComputedStyle !== "function") return true;
+    const style = globalThis.getComputedStyle(element);
+    return style.display === "none" || style.visibility === "hidden" ||
+      (typeof element.getClientRects === "function" && element.getClientRects().length === 0);
+  }
+
+  function isWholePageActuallyHidden() {
+    const children = document.body ? Array.from(document.body.children) : [];
+    if (children.length === 0 || typeof globalThis.getComputedStyle !== "function") return false;
+    return children.every((element) => {
+      const style = globalThis.getComputedStyle(element);
+      return style.visibility === "hidden" || style.display === "none" ||
+        (typeof element.getClientRects === "function" && element.getClientRects().length === 0);
+    });
+  }
+
+  function hasUnhiddenMatches(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return false;
+    const candidates = new Set();
+    if (root.nodeType === Node.ELEMENT_NODE && root.matches(CANDIDATE_SELECTOR)) {
+      candidates.add(root);
+    }
+    root.querySelectorAll(CANDIDATE_SELECTOR).forEach((element) => candidates.add(element));
+
+    const headings = [];
+    if (root.nodeType === Node.ELEMENT_NODE && root.matches("h1, h2, h3, h4, [role='heading']")) {
+      headings.push(root);
+    }
+    root.querySelectorAll("h1, h2, h3, h4, [role='heading']").forEach((heading) => headings.push(heading));
+    for (const heading of headings) {
+      const headingText = (heading.textContent || "").replace(/\s+/g, " ").trim();
+      if (!headingText) continue;
+      let current = heading.parentElement;
+      for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
+        if (String(current.tagName || "").toLowerCase() !== "div") continue;
+        const panelText = (current.textContent || "").replace(/\s+/g, " ").trim();
+        // Match updateHeadingPanelContainers exactly: do not treat a wrapper
+        // containing only a heading as an unresolved AI panel.
+        if (panelText.length <= headingText.length + 1 || panelText.length > 15000) continue;
+        candidates.add(current);
+        break;
+      }
+    }
+
+    for (const element of candidates) {
+      if (matcher.shouldHideElement(element, getPageContext(), settings) &&
+          !isActuallyHidden(element)) return true;
+    }
+    return false;
+  }
+
+  function cancelRecoveryForInteraction() {
+    userHasInteracted = true;
+    if (recoveryTimer) clearTimeout(recoveryTimer);
+    recoveryTimer = null;
+    verificationRoots.clear();
+  }
+
+  function verifyAndRecover() {
+    if (recoveryRequested || userHasInteracted) return;
+    if (!settingsReady) {
+      recoveryTimer = setTimeout(() => {
+        recoveryTimer = null;
+        verifyAndRecover();
+      }, 120);
+      return;
+    }
+
+    const rootsToCheck = Array.from(verificationRoots);
+    verificationRoots.clear();
+    if (rootsToCheck.length === 0) return;
+
+    const wholePageNeedsHiding = rootsToCheck.includes(document.documentElement) &&
+      typeof matcher.shouldHidePage === "function" &&
+      matcher.shouldHidePage(getPageContext(), settings);
+    const unresolved = (wholePageNeedsHiding &&
+      (document.documentElement.getAttribute(HIDDEN_PAGE_ATTRIBUTE) !== "true" ||
+        !isWholePageActuallyHidden())) ||
+      rootsToCheck.some((root) => {
+        if (root === document.documentElement) return hasUnhiddenMatches(root);
+        if (root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && root.host &&
+            !root.host.isConnected) return false;
+        return hasUnhiddenMatches(root);
+      });
+
+    if (!unresolved) return;
+
+    const remaining = MAX_LIVE_HIDE_WINDOW_MS - (Date.now() - recoveryWindowStartedAt);
+    if (remaining > 0) {
+      for (const root of rootsToCheck) verificationRoots.add(root);
+      recoveryTimer = setTimeout(() => {
+        recoveryTimer = null;
+        verifyAndRecover();
+      }, remaining);
+      return;
+    }
+
+    recoveryRequested = true;
+    if (globalThis.chrome && chrome.runtime && typeof chrome.runtime.sendMessage === "function") {
+      chrome.runtime.sendMessage({ type: "AI_FEATURE_HIDER_RELOAD_FALLBACK" }, () => {
+        // The tab may be reloading or the extension context may be closing.
+        // Runtime errors are intentionally ignored; live observation stays active.
+      });
+    }
+  }
+
+  function scheduleRecoveryVerification(roots = [document.documentElement]) {
+    for (const root of roots) {
+      if (root && (root.nodeType === Node.ELEMENT_NODE ||
+          root.nodeType === Node.DOCUMENT_FRAGMENT_NODE)) {
+        verificationRoots.add(root);
+      }
+    }
+    if (recoveryRequested || userHasInteracted || recoveryTimer) return;
+    recoveryWindowStartedAt = Date.now();
+    recoveryTimer = setTimeout(() => {
+      recoveryTimer = null;
+      verifyAndRecover();
+    }, 300);
   }
 
   function addLabelledCandidates(node, roots) {
@@ -243,19 +437,26 @@
 
   function loadSettings() {
     if (!storageSelection) {
+      settingsReady = true;
       updatePageVisibility();
-      scan(document.documentElement);
+      rescanKnownRoots();
       return;
     }
     storageSelection.area.get('hideGeminiSettings', (stored) => {
-      if (chrome.runtime && chrome.runtime.lastError) return;
+      if (chrome.runtime && chrome.runtime.lastError) {
+        settingsReady = true;
+        updatePageVisibility();
+        rescanKnownRoots();
+        return;
+      }
       settings = globalThis.HideGeminiStorage.mergeSettings(stored && stored.hideGeminiSettings, {
         globalGemini: true,
         services: {},
         features: { searchTryOn: true }
       });
+      settingsReady = true;
       updatePageVisibility();
-      scan(document.documentElement);
+      rescanKnownRoots();
     });
   }
   if (storageSelection && globalThis.chrome && chrome.storage && chrome.storage.onChanged) {
@@ -267,7 +468,11 @@
         features: { searchTryOn: true }
       });
       updatePageVisibility();
-      scan(document.documentElement);
+      rescanKnownRoots();
+      scheduleRecoveryVerification([
+        document.documentElement,
+        ...Array.from(observedShadowRoots)
+      ]);
     });
   }
 
@@ -276,8 +481,16 @@
     const pageKey = context.hostname + context.pathname;
     if (pageKey === lastPageKey) return;
     lastPageKey = pageKey;
+    recoveryWindowStartedAt = Date.now();
+    if (recoveryTimer) clearTimeout(recoveryTimer);
+    recoveryTimer = null;
+    verificationRoots.clear();
     updatePageVisibility();
-    scan(document.documentElement);
+    rescanKnownRoots();
+    scheduleRecoveryVerification([
+      document.documentElement,
+      ...Array.from(observedShadowRoots)
+    ]);
   }
 
   lastPageKey = getPageContext().hostname + getPageContext().pathname;
@@ -291,8 +504,8 @@
 
     for (const record of records) {
       if (record.type === "childList") {
-        // A referenced label can be replaced with textContent, which produces a childList
-        // mutation on the label element rather than a characterData mutation on its text node.
+        // A label can be replaced by setting textContent, so resolve ARIA
+        // references in the same document or Shadow DOM root.
         addLabelledCandidates(record.target, rootsToScan);
         for (const addedNode of record.addedNodes) {
           if (addedNode.nodeType === Node.ELEMENT_NODE) {
@@ -302,19 +515,22 @@
         }
         const parent = nearestCandidate(record.target.nodeType === Node.ELEMENT_NODE
           ? record.target
-          : record.target.parentElement);
+          : record.target.parentElement) ||
+          nearestPanelContainer(record.target);
         if (parent) rootsToScan.add(parent);
       } else if (record.type === "attributes") {
         addLabelledCandidates(record.target, rootsToScan);
-        rootsToScan.add(record.target);
+        const candidate = nearestCandidate(record.target);
+        if (candidate) rootsToScan.add(candidate);
       } else if (record.type === "characterData") {
-        const parent = nearestCandidate(record.target.parentElement);
+        const parent = nearestCandidate(record.target.parentElement) ||
+          nearestPanelContainer(record.target.parentElement);
         if (parent) rootsToScan.add(parent);
         addLabelledCandidates(record.target, rootsToScan);
       }
     }
 
-    rootsToScan.forEach(scan);
+    scheduleScans(rootsToScan);
   });
 
   observer.observe(document.documentElement, OBSERVER_OPTIONS);
@@ -322,6 +538,20 @@
   // Hide labelled AI controls immediately, before the asynchronous storage read.
   // Saved preferences then restore only the features the user has chosen to show.
   updatePageVisibility();
-  scan(document.documentElement);
+  rescanKnownRoots();
   loadSettings();
+
+  // Never interrupt someone who has started interacting with the page. When
+  // the page is still idle, verification gets a short live-first window before
+  // the extension worker may perform one guarded recovery reload.
+  for (const eventName of ["pointerdown", "keydown", "beforeinput", "input", "change", "submit"]) {
+    document.addEventListener(eventName, cancelRecoveryForInteraction, {
+      capture: true,
+      once: true
+    });
+  }
+  scheduleRecoveryVerification([
+    document.documentElement,
+    ...Array.from(observedShadowRoots)
+  ]);
 })();

@@ -129,3 +129,12 @@ test("release package stages and verifies the active-tab helper used by both set
   assert.match(script, /for required in .*src\/storage\.js src\/active-tab\.js/,
     "Archive integrity checks must require the active-tab helper.");
 });
+
+
+test("release package stages and verifies the automatic reload recovery worker", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "scripts", "package.sh"), "utf8");
+  assert.match(script, /"\$ROOT_DIR\/src\/background\.js"/,
+    "The Manifest V3 service worker must be copied into the release archive.");
+  assert.match(script, /for required in .*src\/background\.js/,
+    "The archive integrity checks must require the recovery worker.");
+});
