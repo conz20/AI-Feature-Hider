@@ -10,7 +10,8 @@ const testManifest = {
       "https://mail.google.com/*",
       "https://drive.google.com/*",
       "https://docs.google.com/*",
-      "https://www.google.com/search*"
+      "https://www.google.com/search*",
+      "https://www.google.com/ai*"
     ]
   }]
 };
