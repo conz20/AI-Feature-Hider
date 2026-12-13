@@ -415,12 +415,18 @@
       return;
     }
     storageSelection.area.get('hideGeminiSettings', (stored) => {
-      if (chrome.runtime && chrome.runtime.lastError) return;
+      if (chrome.runtime && chrome.runtime.lastError) {
+        settingsReady = true;
+        updatePageVisibility();
+        rescanKnownRoots();
+        return;
+      }
       settings = globalThis.HideGeminiStorage.mergeSettings(stored && stored.hideGeminiSettings, {
         globalGemini: true,
         services: {},
         features: { searchTryOn: true }
       });
+      settingsReady = true;
       updatePageVisibility();
       rescanKnownRoots();
     });
