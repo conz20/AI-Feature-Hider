@@ -1,8 +1,8 @@
 # Chrome Web Store listing draft
 
-> **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The previous 1.4.0 `main` package and listing images passed all seven automated jobs in run #781. The proposed 1.4.1 crossed-spark toolbar icon update must pass its own complete package and six-browser validation before submission. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+> **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The previous 1.4.0 `main` package and listing images passed all seven automated jobs in run #781. The proposed 1.4.2 Gemini-sparkle/red-slash toolbar icon update must pass its own complete package and six-browser validation before submission. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-**Status:** 1.4.1 is the proposed crossed-spark toolbar-icon update. It remains under review until its updated package and all six browser checks pass. The previous 1.4.0 package is validated; the Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
+**Status:** 1.4.2 is the proposed toolbar icon update: the multicolour Gemini sparkle on white with a separate red diagonal slash. It remains under review until its updated package and all six browser checks pass. The owner must confirm written permission covers this exact mark, overlay, toolbar use and public distribution. The previous 1.4.0 package is validated; the Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
 
 ## Previous verified main-branch release files — run #781, 13 December 2026
 
@@ -76,7 +76,7 @@ The dashboard must also describe the `storage`, `activeTab` and `scripting` perm
 
 ## Supported Chrome Web Store browsers
 
-There is one planned store listing: the Google Chrome Web Store. The planned 1.4.1 package targets these six desktop Chromium browsers:
+There is one planned store listing: the Google Chrome Web Store. The planned 1.4.2 package targets these six desktop Chromium browsers:
 
 - Google Chrome
 - Microsoft Edge
@@ -95,7 +95,7 @@ Official installation references:
 - Vivaldi: https://help.vivaldi.com/desktop/appearance-customization/extensions/
 - Opera One and Opera GX: https://help.opera.com/en/latest/customization/
 
-Firefox, Safari, Arc, Zen, LibreWolf, Waterfox and Floorp are not 1.4.1 release targets. Other browser-family builds will be considered as separate future extension projects.
+Firefox, Safari, Arc, Zen, LibreWolf, Waterfox and Floorp are not 1.4.2 release targets. Other browser-family builds will be considered as separate future extension projects.
 
 ## Store images
 
