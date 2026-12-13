@@ -48,7 +48,9 @@ Hide recognisable AI controls and selected AI panels on supported websites, so p
 ## Permission explanations
 
 - **storage:** saves the user's service and individual feature preferences.
-- **Website access / content-script match patterns:** allows the content script to check visible interface controls and panels only on the exact HTTPS Google-owned hosts and routes listed in manifest.json, plus the official Google Flow Music hosts `flowmusic.app` and `www.flowmusic.app`. The current page hostname and path are checked locally so the extension applies only the matching rules for supported Google services and Search routes.
+- **activeTab:** temporarily grants access to the current tab only after the user opens the toolbar popup. This allows the extension to initialise a supported Google tab that was already open before installation or extension reload.
+- **scripting:** injects the extension's own bundled CSS and content-script files into that current tab only when they are not already running. The popup helper first checks the current HTTPS URL against the same supported host and route patterns listed in `manifest.json`; it does not inject into unrelated websites.
+- **Website access / content-script match patterns:** the regular content script runs only on the exact HTTPS Google-owned hosts and routes listed in manifest.json, plus the official Google Flow Music hosts `flowmusic.app` and `www.flowmusic.app`. The current page hostname and path are checked locally so the extension applies only the matching rules for supported Google services and Search routes.
 
 The extension has no background service worker, does not load remote code and does not make network requests from its own source.
 
