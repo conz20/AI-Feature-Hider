@@ -101,7 +101,7 @@ test("starts hiding at document_start and scans synchronously before reading sav
   const loadSettingsDefinition = contentScript.indexOf("  function loadSettings()");
   assert.ok(immediateBootstrap >= 0 && settingsLoadCall > immediateBootstrap,
     "The content script must synchronously initialise before invoking the saved-settings read.");
-  assert.match(immediateScan, /scan\\(document\\.documentElement\\)/,
+  assert.ok(immediateScan.includes("scan(document.documentElement)"),
     "The page must be scanned immediately with safe hide-by-default settings.");
   assert.ok(loadSettingsDefinition >= 0 && loadSettingsDefinition < immediateBootstrap,
     "The async settings reader must be defined before the synchronous bootstrap invokes it.");
