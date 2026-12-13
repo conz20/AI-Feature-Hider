@@ -321,9 +321,17 @@
     }
     root.querySelectorAll("h1, h2, h3, h4, [role='heading']").forEach((heading) => headings.push(heading));
     for (const heading of headings) {
+      const headingText = (heading.textContent || "").replace(/\s+/g, " ").trim();
+      if (!headingText) continue;
       let current = heading.parentElement;
       for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
-        if (String(current.tagName || "").toLowerCase() === "div") candidates.add(current);
+        if (String(current.tagName || "").toLowerCase() !== "div") continue;
+        const panelText = (current.textContent || "").replace(/\s+/g, " ").trim();
+        // Match updateHeadingPanelContainers exactly: do not treat a wrapper
+        // containing only a heading as an unresolved AI panel.
+        if (panelText.length <= headingText.length + 1 || panelText.length > 15000) continue;
+        candidates.add(current);
+        break;
       }
     }
 
