@@ -173,3 +173,15 @@ test("starts a fresh live-first verification window after a single-page-app rout
   assert.match(contentScript, /recoveryWindowStartedAt = Date\.now\(\)/);
   assert.match(contentScript, /Date\.now\(\) - recoveryWindowStartedAt/);
 });
+
+
+test("marks the saved-preference read complete inside its callback before recovery can run", () => {
+  const loadStart = contentScript.indexOf("  function loadSettings() {");
+  const loadEnd = contentScript.indexOf("\n  if (storageSelection && globalThis.chrome", loadStart);
+  const loadFunction = contentScript.slice(loadStart, loadEnd);
+  const mergeAt = loadFunction.indexOf("mergeSettings(");
+  const readyAt = loadFunction.indexOf("settingsReady = true;", mergeAt);
+  assert.ok(mergeAt >= 0 && readyAt > mergeAt,
+    "The fallback must not evaluate hide/show decisions before saved preferences load.");
+  assert.match(loadFunction, /lastError[\s\S]*settingsReady = true;/);
+});
