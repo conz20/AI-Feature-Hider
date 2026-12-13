@@ -130,6 +130,76 @@
     else document.documentElement.removeAttribute(HIDDEN_PAGE_ATTRIBUTE);
   }
 
+  function hasRenderableLayoutContent(element) {
+    if (!element || (element.nodeType !== Node.ELEMENT_NODE &&
+        element.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return false;
+    if (element.nodeType === Node.ELEMENT_NODE &&
+        (element.hasAttribute(HIDDEN_ATTRIBUTE) ||
+          element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE))) return false;
+
+    for (const child of Array.from(element.childNodes || [])) {
+      if (child.nodeType === Node.TEXT_NODE && (child.textContent || "").trim()) return true;
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      if (child.hasAttribute(HIDDEN_ATTRIBUTE) ||
+          child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) continue;
+
+      const tagName = String(child.tagName || "").toLowerCase();
+      if (tagName === "script" || tagName === "style" || tagName === "template") continue;
+      if (VISIBLE_LAYOUT_LEAF_TAGS.has(tagName)) return true;
+
+      const role = String(child.getAttribute("role") || "").toLowerCase();
+      if (role === "button" || role === "link" || role === "textbox" ||
+          role === "combobox" || role === "listbox" || role === "checkbox" ||
+          role === "switch" || role === "menuitem") return true;
+      // Do not collapse a custom component whose visible content is inside
+      // Shadow DOM that this light-DOM walk cannot safely inspect.
+      if (child.shadowRoot || tagName.includes("-")) return true;
+      if (hasRenderableLayoutContent(child)) return true;
+    }
+    return false;
+  }
+
+  function collapseEmptyAiLayoutAncestors(element, includeSelf = false) {
+    let current = includeSelf && element && element.nodeType === Node.ELEMENT_NODE
+      ? element
+      : element && element.parentElement;
+    if (includeSelf && current &&
+        !COLLAPSIBLE_LAYOUT_TAGS.has(String(current.tagName || "").toLowerCase())) {
+      current = current.parentElement;
+    }
+
+    for (let depth = 0; current && depth < 6; depth += 1, current = current.parentElement) {
+      const tagName = String(current.tagName || "").toLowerCase();
+      if (!COLLAPSIBLE_LAYOUT_TAGS.has(tagName)) break;
+
+      const currentIsHidden = current.getAttribute(HIDDEN_ATTRIBUTE) === "true";
+      const hiddenDescendant = currentIsHidden ||
+        Boolean(current.querySelector &&
+          current.querySelector("[" + HIDDEN_ATTRIBUTE + "=\"true\"]"));
+
+      if (!hiddenDescendant) {
+        if (current.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+          current.removeAttribute(COLLAPSED_LAYOUT_ATTRIBUTE);
+        }
+        continue;
+      }
+
+      if (!currentIsHidden && hasRenderableLayoutContent(current)) {
+        if (current.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+          current.removeAttribute(COLLAPSED_LAYOUT_ATTRIBUTE);
+        }
+        // A visible sibling means this and every larger wrapper still has
+        // useful content. Do not collapse a surrounding results container.
+        break;
+      }
+
+      if (!currentIsHidden &&
+          current.getAttribute(COLLAPSED_LAYOUT_ATTRIBUTE) !== "true") {
+        current.setAttribute(COLLAPSED_LAYOUT_ATTRIBUTE, "true");
+      }
+    }
+  }
+
   function updateElement(element, panelCandidate = false) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
 
@@ -137,7 +207,10 @@
     // wrappers identified by their AI heading are explicitly opted in below.
     if (!panelCandidate && typeof element.matches === "function" &&
         !element.matches(CANDIDATE_SELECTOR)) {
-      if (element.hasAttribute(HIDDEN_ATTRIBUTE)) element.removeAttribute(HIDDEN_ATTRIBUTE);
+      if (element.hasAttribute(HIDDEN_ATTRIBUTE)) {
+        element.removeAttribute(HIDDEN_ATTRIBUTE);
+        collapseEmptyAiLayoutAncestors(element, true);
+      }
       return;
     }
 
@@ -145,10 +218,16 @@
       if (element.getAttribute(HIDDEN_ATTRIBUTE) !== "true") {
         element.setAttribute(HIDDEN_ATTRIBUTE, "true");
       }
+      collapseEmptyAiLayoutAncestors(element, true);
       return;
     }
 
-    if (element.hasAttribute(HIDDEN_ATTRIBUTE)) element.removeAttribute(HIDDEN_ATTRIBUTE);
+    if (element.hasAttribute(HIDDEN_ATTRIBUTE)) {
+      element.removeAttribute(HIDDEN_ATTRIBUTE);
+      collapseEmptyAiLayoutAncestors(element, true);
+    } else if (element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+      collapseEmptyAiLayoutAncestors(element, true);
+    }
   }
 
   function updateHeadingPanelContainers(root) {
