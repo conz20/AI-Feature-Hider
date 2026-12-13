@@ -99,7 +99,8 @@
   let recoveryRequested = false;
   let userHasInteracted = false;
   let recoveryTimer = null;
-  const startupTime = Date.now();
+  let settingsReady = false;
+  let recoveryWindowStartedAt = Date.now();
   const MAX_LIVE_HIDE_WINDOW_MS = 1600;
   const OBSERVER_OPTIONS = {
     subtree: true,
@@ -338,6 +339,13 @@
 
   function verifyAndRecover() {
     if (recoveryRequested || userHasInteracted) return;
+    if (!settingsReady) {
+      recoveryTimer = setTimeout(() => {
+        recoveryTimer = null;
+        verifyAndRecover();
+      }, 120);
+      return;
+    }
     const shouldHidePage = typeof matcher.shouldHidePage === "function" &&
       matcher.shouldHidePage(getPageContext(), settings);
     const unresolved = (shouldHidePage &&
@@ -350,7 +358,7 @@
 
     if (!unresolved) return;
 
-    const remaining = MAX_LIVE_HIDE_WINDOW_MS - (Date.now() - startupTime);
+    const remaining = MAX_LIVE_HIDE_WINDOW_MS - (Date.now() - recoveryWindowStartedAt);
     if (remaining > 0) {
       recoveryTimer = setTimeout(() => {
         recoveryTimer = null;
@@ -401,6 +409,7 @@
 
   function loadSettings() {
     if (!storageSelection) {
+      settingsReady = true;
       updatePageVisibility();
       rescanKnownRoots();
       return;
@@ -434,6 +443,7 @@
     const pageKey = context.hostname + context.pathname;
     if (pageKey === lastPageKey) return;
     lastPageKey = pageKey;
+    recoveryWindowStartedAt = Date.now();
     updatePageVisibility();
     rescanKnownRoots();
     scheduleRecoveryVerification();
