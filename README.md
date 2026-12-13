@@ -8,13 +8,13 @@ This repository is completely independent. Its source code, issues, version hist
 
 ## Current status — 13 December 2026
 
-- **Version:** `1.4.0`, merged into `main`. The current main commit is `dd584888d5f06df52d048dc6444852155b564d2b`.
-- **Latest main validation:** [GitHub Actions run #779](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991346190) completed successfully on the current `main` commit. All seven jobs passed: source/tests/package build, Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX.
+- **Version:** `1.4.0`, merged into `main`. The current main commit is `0af512a04e20f2b43e3c675c59f43385db6c5496`.
+- **Latest main validation:** [GitHub Actions run #781](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710) completed successfully on the current `main` commit. All seven jobs passed: source/tests/package build, Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX.
 - **Service images:** all 48 service rows plus the shared Workspace row have image mappings. The 49 mappings use 39 unique local image files: 29 SVGs and 10 PNGs. Labs experiments on the same hostname share that site's favicon. The extension loads local files only at runtime.
 - **Permissions:** the packaged manifest requests only `storage`; it has no broad host permission. Its content-script match patterns are restricted to the supported HTTPS service hosts and routes.
-- **Automated tests:** run #779 reported 125 tests: 123 passed, 0 failed and 2 skipped; all six browser jobs also passed.
-- **Main package:** [Actions artifact #16623857245](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991346190/artifacts/16623857245). Inner ZIP: `ai-feature-hider-1.4.0.zip`; SHA-256: `56c157d62a3007569a276cd0ea18bb5c7b85a3f574b2d8a3a32d3a82a1567cae` (verified against its checksum file).
-- **Main store images:** [Actions artifact #16624107670](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991346190/artifacts/16624107670) contains the 440×280 promotional image, two 1280×800 settings screenshots and two 360×600 popup previews. All five PNG dimensions were checked.
+- **Automated tests:** run #781 reported 125 tests: 123 passed, 0 failed and 2 skipped; all six browser jobs also passed.
+- **Main package:** [Actions artifact #16624197478](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16624197478). Inner ZIP: `ai-feature-hider-1.4.0.zip`; SHA-256: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54` (verified against its checksum file).
+- **Main store images:** [Actions artifact #16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) contains the 440×280 promotional image, two 1280×800 settings screenshots and two 360×600 popup previews. All five PNG dimensions were checked.
 - **Not yet published:** the Chrome Web Store listing has not been submitted or approved, and no public GitHub release tag has been created. The browser matrix uses automated local page fixtures; it is not a substitute for real Google-page checks or post-publication installation tests.
 - **Owner release gates:** retain written permission for any third-party product marks used (or remove marks not covered), confirm the privacy/support links while signed out, complete the developer-dashboard privacy and distribution declarations, and submit the listing. See [STORE_LISTING.md](STORE_LISTING.md), [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
