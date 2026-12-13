@@ -1,8 +1,18 @@
 # 1.4.3 release readiness checklist
 
-**Release state: LIVE RUNTIME UPDATE UNDER VALIDATION — OWNER SUBMISSION PENDING**
+**Release state: AUTOMATED VALIDATION PASSED — REAL-PAGE AND OWNER REVIEW PENDING**
 
 Updated on **14 December 2026 (Australia/Sydney)**. Version 1.4.3 moves hiding to document start, applies settings changes without reloading, and observes newly inserted controls in open Shadow DOM. The 1.4.3 live-runtime update has passed its complete seven-job workflow.
+
+## 1.4.3 live-runtime validation — PR #38, run #813
+
+- [x] PR #38 validation run [#813](https://github.com/conz20/AI-Feature-Hider/actions/runs/49153543856) passed all seven jobs: source/tests/package build and Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX.
+- [x] Node suite reported 134 entries: 132 passed, 0 failed and 2 skipped.
+- [x] Browser tests verified switching an AI feature off/on in an already-open tab without a page navigation or reload.
+- [x] Browser tests verified controls inserted after initial load, open Shadow DOM controls, ARIA-labelled controls whose labels change, and restoring already-hidden Shadow DOM controls when a switch is turned off.
+- [x] Content script starts at `document_start`, performs an initial hide pass before loading saved settings, and applies setting changes through the storage-change listener and MutationObserver. No automatic page reload code is present.
+- [ ] Test signed-in real Google pages on the owner's devices and record exact browser/OS versions. Automated fixtures are not equivalent to a live Google-account test.
+- [ ] Verify the written approval document covers the exact Gemini mark, red slash overlay, bundled service artwork and public extension distribution.
 
 ## Previous 1.4.0 main-branch verification
 
