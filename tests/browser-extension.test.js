@@ -33,7 +33,13 @@ test("loads the extension in the selected Chromium-based browser and verifies li
   let context;
 
   try {
+    const diagnostic = (message) => {
+      process.stderr.write("[browser-test] " + browserLabel + ": " + message + "\\n");
+    };
+    diagnostic("launching persistent browser context; executable=" + (executablePath || "Playwright Chromium"));
     context = await chromium.launchPersistentContext(userDataDir, {
+      timeout: 30000,
+      dumpio: true,
       ...(executablePath ? { executablePath } : { channel: "chromium" }),
       headless: process.env.BROWSER_HEADLESS !== "0",
       ignoreDefaultArgs: ["--disable-extensions"],
@@ -46,18 +52,21 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         "--load-extension=" + extensionPath
       ]
     });
+    diagnostic("browser context launched");
     const browser = context.browser();
-    console.log("[browser-test] " + browserLabel + " " + (browser ? browser.version() : "version unavailable"));
+    diagnostic("browser version " + (browser ? browser.version() : "version unavailable"));
 
     const extensionId = extensionIdFromUnpackedPath(extensionPath);
     console.log("[browser-test] extension-id=" + extensionId + " path=" + extensionPath);
+    diagnostic("creating popup test page");
     const popup = await context.newPage();
     assert.ok(popup, "The browser did not provide an extension test tab.");
-    console.log("[browser-test] opening-popup url=" + popup.url());
+    diagnostic("popup test page created; current URL=" + popup.url());
     if (!popup.url().endsWith("/popup.html")) {
+      diagnostic("opening extension popup page");
       await popup.goto("chrome-extension://" + extensionId + "/popup.html", { waitUntil: "domcontentloaded", timeout: 15000 });
     }
-    console.log("[browser-test] popup-loaded url=" + popup.url());
+    diagnostic("popup page loaded; URL=" + popup.url());
     try {
       await popup.locator("#master").waitFor({ state: "attached", timeout: 15000 });
     } catch (error) {
