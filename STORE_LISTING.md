@@ -48,7 +48,9 @@ Hide recognisable AI controls and selected AI panels on supported websites, so p
 ## Permission explanations
 
 - **storage:** saves the user's service and individual feature preferences.
-- **Website access / content-script match patterns:** allows the content script to check visible interface controls and panels only on the exact HTTPS Google-owned hosts and routes listed in manifest.json, plus the official Google Flow Music hosts `flowmusic.app` and `www.flowmusic.app`. The current page hostname and path are checked locally so the extension applies only the matching rules for supported Google services and Search routes.
+- **activeTab:** temporarily grants access to the current tab only after the user opens the toolbar popup. This allows the extension to initialise a supported Google tab that was already open before installation or extension reload.
+- **scripting:** injects the extension's own bundled CSS and content-script files into that current tab only when they are not already running. The popup helper first checks the current HTTPS URL against the same supported host and route patterns listed in `manifest.json`; it does not inject into unrelated websites.
+- **Website access / content-script match patterns:** the regular content script runs only on the exact HTTPS Google-owned hosts and routes listed in manifest.json, plus the official Google Flow Music hosts `flowmusic.app` and `www.flowmusic.app`. The current page hostname and path are checked locally so the extension applies only the matching rules for supported Google services and Search routes.
 
 The extension has no background service worker, does not load remote code and does not make network requests from its own source.
 
@@ -70,7 +72,7 @@ The dashboard declarations must match the extension's actual local processing an
 
 For the dashboard, answer that the extension **does handle user data** and select **Web browsing activity** and **Website content** for the page information above. Also disclose the service and feature preferences if the dashboard asks about stored settings or provides an **Other** / preferences category; do not misclassify those preferences as website content or browsing activity. Describe the page-data purpose as the extension's single purpose, and declare that page data are not sold or shared with third parties. Do not declare that the extension handles no data merely because it does not transmit page content to a developer-operated server. Do not claim that browser-managed preference sync is a project-operated server.
 
-The dashboard must also describe the storage permission and the limited Google website access consistently with the manifest. The privacy policy URL must be entered in the dedicated Privacy practices field, not only in the description. Re-check the exact dashboard wording at submission time and do not certify any statement that does not match the final uploaded ZIP.
+The dashboard must also describe the `storage`, `activeTab` and `scripting` permissions and the limited Google website access consistently with the manifest. `activeTab` is granted temporarily for the current tab after the user opens the toolbar popup; the helper checks the URL against the manifest's existing supported-site patterns before using `scripting` to load the bundled local files. The privacy policy URL must be entered in the dedicated Privacy practices field, not only in the description. Re-check the exact dashboard wording at submission time and do not certify any statement that does not match the final uploaded ZIP.
 
 ## Supported Chrome Web Store browsers
 

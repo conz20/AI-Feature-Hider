@@ -1,8 +1,11 @@
 (function startHideGeminiContentScript() {
   "use strict";
 
+  if (globalThis.__AI_FEATURE_HIDER_CONTENT_SCRIPT_STARTED) return;
+
   const matcher = globalThis.HideGeminiMatcher;
   if (!matcher || !document.documentElement) return;
+  globalThis.__AI_FEATURE_HIDER_CONTENT_SCRIPT_STARTED = true;
 
   const storageSelection = globalThis.HideGeminiStorage
     ? globalThis.HideGeminiStorage.getStorageArea(globalThis.chrome)

@@ -364,6 +364,13 @@ const master = document.getElementById("master");
 const serviceList = document.getElementById("services");
 const status = document.getElementById("status");
 const openOptionsButton = document.getElementById("open-options");
+
+// A Google tab may have been open before the extension was installed or reloaded.
+// Opening the toolbar popup grants temporary access to that tab; initialise only
+// the active tab and only when its URL matches this extension's declared sites.
+if (globalThis.AIFeatureHiderActiveTab && globalThis.chrome) {
+  globalThis.AIFeatureHiderActiveTab.ensureActiveTabContentScript(globalThis.chrome).catch(() => {});
+}
 if (openOptionsButton && chrome.runtime && typeof chrome.runtime.openOptionsPage === "function") {
   openOptionsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
 }
