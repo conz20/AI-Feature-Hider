@@ -304,9 +304,9 @@ test("loads the storage adapter and active-tab helper before the popup without a
   assert.deepEqual(contentScript.css, ["src/hide-gemini.css"]);
   assert.equal(contentScript.run_at, "document_idle");
   assert.match(popup, /<script src="src\/storage\.js"><\/script>/);
-  assert.match(popup, /src="src\\/active-tab\\.js"/);
+  assert.ok(popup.includes('<script src="src/active-tab.js"></script>'));
   const options = readFileSync(join(__dirname, "..", "options.html"), "utf8");
-  assert.match(options, /src="src\\/active-tab\\.js"/);
+  assert.ok(options.includes('<script src="src/active-tab.js"></script>'));
   assert.equal(manifest.background, undefined);
 });
 
