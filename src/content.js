@@ -4,12 +4,24 @@
   if (globalThis.__AI_FEATURE_HIDER_CONTENT_SCRIPT_STARTED) return;
 
   if (!document.documentElement) {
-    const waitForDocumentElement = new MutationObserver(() => {
-      if (!document.documentElement) return;
-      waitForDocumentElement.disconnect();
+    let rootReady = false;
+    let waitForDocumentElement;
+    const startWhenReady = () => {
+      if (rootReady || !document.documentElement) return;
+      rootReady = true;
+      if (waitForDocumentElement) waitForDocumentElement.disconnect();
+      document.removeEventListener("readystatechange", startWhenReady);
+      document.removeEventListener("DOMContentLoaded", startWhenReady);
       startHideGeminiContentScript();
-    });
-    waitForDocumentElement.observe(document, { childList: true });
+    };
+
+    waitForDocumentElement = new MutationObserver(startWhenReady);
+    waitForDocumentElement.observe(document, { childList: true, subtree: true });
+    // Some browser engines do not report the parser-created documentElement
+    // consistently to a document observer. These events are a safe last-resort
+    // startup trigger; the normal path still starts on the first DOM mutation.
+    document.addEventListener("readystatechange", startWhenReady);
+    document.addEventListener("DOMContentLoaded", startWhenReady, { once: true });
     return;
   }
 
