@@ -135,15 +135,36 @@
     }
   }
 
-  function installShadowRootStyles(shadowRoot) {
-    if (shadowRoot.querySelector("style[data-ai-feature-hider-shadow-styles]")) return;
+  let sharedShadowHideStylesheet = null;
 
+  function installShadowRootStyles(shadowRoot) {
+    const selector = '[data-hide-gemini-google-workspace="true"]';
+    const rule = selector + "{display:none !important;visibility:hidden !important;}";
+
+    // Prefer a constructed stylesheet: unlike a page-created <style> element,
+    // it is not dependent on the host page allowing inline style elements.
+    if (typeof CSSStyleSheet === "function" && "adoptedStyleSheets" in shadowRoot) {
+      try {
+        if (!sharedShadowHideStylesheet) {
+          sharedShadowHideStylesheet = new CSSStyleSheet();
+          sharedShadowHideStylesheet.replaceSync(rule);
+        }
+        if (!shadowRoot.adoptedStyleSheets.includes(sharedShadowHideStylesheet)) {
+          shadowRoot.adoptedStyleSheets = [
+            ...shadowRoot.adoptedStyleSheets,
+            sharedShadowHideStylesheet
+          ];
+        }
+        return;
+      } catch {
+        // Older or restricted browser engines use the local style-element fallback.
+      }
+    }
+
+    if (shadowRoot.querySelector("style[data-ai-feature-hider-shadow-styles]")) return;
     const style = document.createElement("style");
     style.setAttribute("data-ai-feature-hider-shadow-styles", "true");
-    style.textContent =
-      '[data-hide-gemini-google-workspace="true"] {' +
-      "display: none !important; visibility: hidden !important;" +
-      "}";
+    style.textContent = rule;
     shadowRoot.prepend(style);
   }
 
