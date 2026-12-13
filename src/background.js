@@ -102,20 +102,21 @@
         return { reloaded: false, reason: "session-storage-unavailable" };
       }
 
+      const pageHost = new URL(pageUrl).hostname.toLowerCase();
       const key = STORAGE_PREFIX + tabId;
       if (inFlight.has(key)) return inFlight.get(key);
 
       const operation = (async () => {
         const stored = await storageGet(session, key, browserApi);
         const previous = stored[key];
-        if (previous && previous.url === pageUrl) {
+        if (previous && previous.host === pageHost) {
           return { reloaded: false, reason: "already-attempted" };
         }
 
         // Persist the guard before reloading so a service-worker restart cannot
         // turn the recovery reload into an endless navigation loop.
         const guarded = await storageSet(session, {
-          [key]: { url: pageUrl, attemptedAt: Date.now() }
+          [key]: { host: pageHost, attemptedAt: Date.now() }
         }, browserApi);
         if (!guarded) return { reloaded: false, reason: "session-storage-unavailable" };
 
