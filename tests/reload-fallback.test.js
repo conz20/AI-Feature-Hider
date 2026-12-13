@@ -53,7 +53,7 @@ test("reloads the current supported tab once when live hiding needs recovery", a
   assert.deepEqual(first, { reloaded: true });
   assert.deepEqual(second, { reloaded: false, reason: "already-attempted" });
   assert.deepEqual(reloads, [{ tabId: 42, options: {} }]);
-  assert.equal(stored.get("aiFeatureHiderFallback:42").url, sender.tab.url);
+  assert.equal(stored.get("aiFeatureHiderFallback:42").host, "mail.google.com");
 });
 
 test("allows a new fallback after the same tab navigates to a different page", async () => {
@@ -110,4 +110,17 @@ test("accepts only exact HTTPS hosts and routes declared by the extension manife
   assert.equal(matchesSupportedUrl("https://evil.example/", testManifest), false);
   assert.equal(matchesSupportedUrl("http://mail.google.com/", testManifest), false);
   assert.equal(matchesSupportedUrl("https://mail.google.com.evil.example/", testManifest), false);
+});
+
+
+test("does not repeat recovery for another route on the same supported host", async () => {
+  const { browserApi, reloads } = createBrowserApi();
+  const handle = createReloadFallbackHandler(browserApi);
+  const message = { type: "AI_FEATURE_HIDER_RELOAD_FALLBACK" };
+
+  await handle(message, { tab: { id: 19, url: "https://www.google.com/search?q=one" } });
+  const result = await handle(message, { tab: { id: 19, url: "https://www.google.com/ai?q=two" } });
+
+  assert.deepEqual(result, { reloaded: false, reason: "already-attempted" });
+  assert.equal(reloads.length, 1);
 });
