@@ -106,3 +106,26 @@ test("starts hiding at document_start and scans synchronously before reading sav
   assert.ok(loadSettingsDefinition >= 0 && loadSettingsDefinition < immediateBootstrap,
     "The async settings reader must be defined before the synchronous bootstrap invokes it.");
 });
+
+
+test("batches page mutations and avoids rescanning a broad ancestor for each record", () => {
+  assert.match(contentScript, /const pendingScanRoots = new Set\(\)/,
+    "Mutation roots should be deduplicated before scanning.");
+  assert.match(contentScript, /requestAnimationFrame\(/,
+    "Mutation scans should be batched to the next rendering frame.");
+  assert.doesNotMatch(contentScript, /element\.closest\(CANDIDATE_SELECTOR\)\s*\|\|\s*element/,
+    "A non-candidate mutation target must not become a whole-subtree scan root.");
+  const observerCallback = contentScript.slice(
+    contentScript.indexOf("observer = new MutationObserver((records) => {"),
+    contentScript.indexOf("\n  observer.observe", contentScript.indexOf("observer = new MutationObserver((records) => {"))
+  );
+  assert.doesNotMatch(observerCallback, /rootsToScan\.forEach\(scan\)/,
+    "Observer callbacks must enqueue bounded work instead of scanning synchronously for every mutation.");
+});
+
+test("runs delayed verification and asks the extension worker for a single reload fallback only when needed", () => {
+  assert.match(contentScript, /function verifyAndRecover\(/);
+  assert.match(contentScript, /shouldHideElement\(/);
+  assert.match(contentScript, /AI_FEATURE_HIDER_RELOAD_FALLBACK/);
+  assert.match(contentScript, /userHasInteracted/);
+});
