@@ -214,6 +214,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       contentType: "text/html",
       body: "<!doctype html><html lang=\"en\"><head><title>Local Gmail fixture</title></head><body>" +
         "<button id=\"help-me-write\" aria-label=\"Help me write\">Help me write</button>" +
+        "<button id=\"describe-change\" aria-label=\"Describe your change\">Describe your change</button>" +
         "<button id=\"icon-ai\" title=\"Ask Gemini\"></button>" +
         "<button id=\"ordinary-tooltip\" title=\"Gemini\">Save</button>" +
         "<span id=\"ai-feature-name\">AI-powered helper</span>" +
@@ -230,13 +231,17 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     console.log("[browser-test] opening-gmail-fixture");
     await gmail.goto("https://mail.google.com/", { waitUntil: "domcontentloaded", timeout: 15000 });
     const aiControl = gmail.locator("#help-me-write");
+    const describeChangeControl = gmail.locator("#describe-change");
     const normalControl = gmail.locator("#normal-reply");
 
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
-      return control && control.getAttribute("data-hide-gemini-google-workspace") === "true";
+      const describeChange = document.querySelector("#describe-change");
+      return control?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
+        describeChange?.getAttribute("data-hide-gemini-google-workspace") === "true";
     });
     assert.equal(await aiControl.isVisible(), false);
+    assert.equal(await describeChangeControl.isVisible(), false);
     assert.equal(await normalControl.isVisible(), true);
 
     // A toolbar setting must affect the already-open tab without navigating it.
@@ -294,7 +299,9 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     }));
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
-      return control && !control.hasAttribute("data-hide-gemini-google-workspace");
+      const describeChange = document.querySelector("#describe-change");
+      return control && !control.hasAttribute("data-hide-gemini-google-workspace") &&
+        describeChange && !describeChange.hasAttribute("data-hide-gemini-google-workspace");
     });
     await gmail.evaluate(() => {
       const control = document.createElement("button");
@@ -308,12 +315,15 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       return control && !control.hasAttribute("data-hide-gemini-google-workspace");
     });
     assert.equal(await gmail.locator("#ai-added-while-visible").isVisible(), true);
+    assert.equal(await describeChangeControl.isVisible(), true, "Compose must restore Gmail's Describe your change bar.");
 
     await popup.locator("#feature-compose").check();
     assert.equal(await popup.locator("#feature-compose").isChecked(), true);
     await gmail.waitForFunction(() => {
       const lightDomControl = document.querySelector("#ai-added-while-visible");
-      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      const describeChange = document.querySelector("#describe-change");
+      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
+        describeChange?.getAttribute("data-hide-gemini-google-workspace") === "true";
     }, null, { timeout: 10000 });
     await gmail.waitForFunction(() => {
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
@@ -326,12 +336,15 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await popup.locator("#feature-compose").isChecked(), false);
     await gmail.waitForFunction(() => {
       const lightDomControl = document.querySelector("#ai-added-while-visible");
+      const describeChange = document.querySelector("#describe-change");
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
       return lightDomControl && !lightDomControl.hasAttribute("data-hide-gemini-google-workspace") &&
+        describeChange && !describeChange.hasAttribute("data-hide-gemini-google-workspace") &&
         shadowControl && !shadowControl.hasAttribute("data-hide-gemini-google-workspace");
     });
     assert.equal(await gmail.locator("#ai-added-while-visible").isVisible(), true);
     assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), true);
+    assert.equal(await describeChangeControl.isVisible(), true);
     assert.equal(gmail.url(), gmailUrlBeforeLiveToggles, "Changing AI visibility must not navigate or reload the page.");
     assert.equal(gmailNavigationsAfterLoad, 0, "Live toggles must not trigger a page navigation.");
 
@@ -339,7 +352,9 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await popup.locator("#feature-compose").isChecked(), true);
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#ai-added-while-visible");
-      return control?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      const describeChange = document.querySelector("#describe-change");
+      return control?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
+        describeChange?.getAttribute("data-hide-gemini-google-workspace") === "true";
     }, null, { timeout: 10000 });
     await gmail.waitForFunction(() => {
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
