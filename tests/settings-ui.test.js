@@ -28,14 +28,26 @@ test("all service rows use locally bundled product images with no text-badge fal
     "Popup icons must not be loaded from remote image hosts.");
 });
 
-test("toolbar popup stays compact and vertically scrollable", () => {
-  assert.match(popupStyles, /width:\s*360px/);
+test("toolbar popup uses readable controls and a reliable vertical scroll region", () => {
+  assert.match(popupStyles, /width:\s*400px/);
   assert.match(popupStyles, /height:\s*600px/);
+  assert.match(popupStyles, /font:\s*14px\/1\.45/);
   assert.match(popupStyles, /\.settings-scroll[^}]*overflow-y:\s*auto/s);
   assert.match(popupStyles, /\.settings-scroll[^}]*min-height:\s*0/s);
+  assert.match(popupStyles, /\.settings-scroll[^}]*touch-action:\s*pan-y/s);
+  assert.match(popupStyles, /\.settings-scroll[^}]*-webkit-overflow-scrolling:\s*touch/s);
+  assert.match(popupStyles, /\.service\{[^}]*min-height:\s*48px/s);
+  assert.match(popupStyles, /\.feature-copy label\{[^}]*font-size:\s*14px/s);
   assert.match(popup, /class="settings-scroll"/);
   assert.doesNotMatch(popupStyles, /grid-template-columns/);
   assert.match(popupStyles, /\.product-options-content\[hidden\]/);
+});
+
+test("hidden AI content collapses empty Google layout wrappers without hiding neighbouring results", () => {
+  const contentScript = fs.readFileSync(path.join(root, "src", "content.js"), "utf8");
+  assert.match(contentScript, /function collapseEmptyAiLayoutAncestors\(/);
+  assert.match(contentScript, /data-hide-gemini-empty-layout/);
+  assert.match(popupStyles, /data-hide-gemini-empty-layout/);
 });
 
 test("each product has a visible Hide all label and an accessible individual-options dropdown", () => {
