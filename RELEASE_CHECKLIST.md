@@ -1,8 +1,8 @@
-# 1.4.2 release readiness checklist
+# 1.4.3 release readiness checklist
 
-**Release state: ICON UPDATE UNDER REVIEW — OWNER SUBMISSION PENDING**
+**Release state: LIVE RUNTIME UPDATE UNDER VALIDATION — OWNER SUBMISSION PENDING**
 
-Updated on **14 December 2026 (Australia/Sydney)**. The Gemini-sparkle toolbar icon with a red slash and version 1.4.2 are being reviewed on a separate branch; the previous 1.4.0 main build remains the last fully validated package.
+Updated on **14 December 2026 (Australia/Sydney)**. Version 1.4.3 moves hiding to document start, applies settings changes without reloading, and observes newly inserted controls in open Shadow DOM. The 1.4.3 live-runtime update has passed its complete seven-job workflow.
 
 ## Previous 1.4.0 main-branch verification
 
@@ -25,7 +25,7 @@ Updated on **14 December 2026 (Australia/Sydney)**. The Gemini-sparkle toolbar i
 - [x] SHA-256 verified against the artifact sidecar: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54`.
 - [x] Updated privacy-policy links inside both packaged settings views point to `https://github.com/conz20/AI-Feature-Hider/blob/main/PRIVACY.md`.
 - [x] Main store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) downloaded. The promo is 440×280; both settings screenshots are 1280×800; both popup previews are 360×600.
-## 1.4.2 icon-update checks and remaining store gates
+## 1.4.3 live-runtime checks and remaining store gates
 
 - [ ] Perform real Google-page checks in all six target browsers, recording browser version, operating system and installation method. The automated matrix uses local synthetic page fixtures; it does not log into or test real Google accounts.
 - [ ] Confirm the written approval document covers the exact service marks, icons, Gemini toolbar mark, added red slash overlay and public extension distribution. The repository records that the owner said approval exists, but the approval document has not been added to the repository or reviewed here.
