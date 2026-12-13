@@ -1,8 +1,8 @@
-# 1.4.1 release readiness checklist
+# 1.4.2 release readiness checklist
 
 **Release state: ICON UPDATE UNDER REVIEW — OWNER SUBMISSION PENDING**
 
-Updated on **14 December 2026 (Australia/Sydney)**. The crossed-spark toolbar icon and version 1.4.1 are being reviewed on a separate branch; the previous 1.4.0 main build remains the last fully validated package.
+Updated on **14 December 2026 (Australia/Sydney)**. The Gemini-sparkle toolbar icon with a red slash and version 1.4.2 are being reviewed on a separate branch; the previous 1.4.0 main build remains the last fully validated package.
 
 ## Previous 1.4.0 main-branch verification
 
@@ -25,15 +25,15 @@ Updated on **14 December 2026 (Australia/Sydney)**. The crossed-spark toolbar ic
 - [x] SHA-256 verified against the artifact sidecar: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54`.
 - [x] Updated privacy-policy links inside both packaged settings views point to `https://github.com/conz20/AI-Feature-Hider/blob/main/PRIVACY.md`.
 - [x] Main store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) downloaded. The promo is 440×280; both settings screenshots are 1280×800; both popup previews are 360×600.
-## 1.4.1 icon-update checks and remaining store gates
+## 1.4.2 icon-update checks and remaining store gates
 
 - [ ] Perform real Google-page checks in all six target browsers, recording browser version, operating system and installation method. The automated matrix uses local synthetic page fixtures; it does not log into or test real Google accounts.
-- [ ] Confirm the written approval document covers the exact service marks, icons and public extension distribution. The repository records that the owner said approval exists, but the approval document has not been added to the repository or reviewed here.
+- [ ] Confirm the written approval document covers the exact service marks, icons, Gemini toolbar mark, added red slash overlay and public extension distribution. The repository records that the owner said approval exists, but the approval document has not been added to the repository or reviewed here.
 - [x] Set the proposed Chrome Web Store title to **AI Feature Hider for Google Workspace™**; keep **AI Feature Hider** as the extension's own product name.
 - [x] Update the popup and full settings page headings and browser titles to **AI Feature Hider**.
 - [x] Use compatibility wording (“for Google Workspace™”), Gemini™ in the short description, and trademark attribution in the listing.
 - [x] Align the title and description with published Chrome Web Store compatibility-reference wording. This is not Google's approval or a guarantee against a legal objection.
-- [ ] Verify the owner's written permission covers every bundled Google product image/icon and public distribution; replace any asset not covered.
+- [ ] Verify the owner's written permission covers every bundled Google product image/icon, the Gemini toolbar mark with its added red slash overlay, and public distribution; replace any asset not covered.
 - [ ] Open the privacy and support URLs in a signed-out browser and confirm they work.
 - [ ] In the developer account, confirm 2-Step Verification, current contact information and support details.
 - [ ] Complete the Chrome Web Store Privacy practices declarations to match the final ZIP and `PRIVACY.md`, including Web browsing activity, Website content and stored settings/preferences where the dashboard requests them.
@@ -194,10 +194,23 @@ See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) for the officia
 See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) for source guidance and history. The proposed title is a compatibility reference rather than a Google-branded product name; trademark review and written artwork permission remain separate owner responsibilities. The teal and warm-neutral palette remain the extension's own visual identity; service images are used only for identification and must remain within the scope of the owner's written permission.
 
 
-## 1.4.1 crossed-spark toolbar icon update
+## Superseded 1.4.1 crossed-spark toolbar icon draft
+
+This 1.4.1 artwork was superseded before its package passed the final release workflow. It is retained here as development history, not as the store-submission candidate.
 
 - [x] Replaced the browser toolbar icon artwork at 16, 32, 48 and 128 pixels with the original crossed-spark AI-hiding mark.
 - [x] Kept the icon fully within AI Feature Hider's own teal and warm-ivory identity; it does not reproduce Google's Gemini logo.
 - [x] Updated the browser toolbar tooltip to **AI Feature Hider — Hide Google AI**.
 - [x] Bumped the extension and package version to 1.4.1 so the browser and Chrome Web Store recognise it as an update.
-- [ ] Validate the 1.4.1 package and six-browser matrix before replacing the previously validated 1.4.0 download.
+- [ ] The 1.4.1 package was not promoted as a validated release; version 1.4.2 is the current icon candidate.
+
+
+## 1.4.2 Gemini sparkle with red slash toolbar icon
+
+- [x] Replaced the superseded 1.4.1 draft artwork with the recognisable four-point multicolour Gemini sparkle and a separate red diagonal slash overlay on a white background.
+- [x] Added editable SVG source at `icons/icon.svg`.
+- [x] Regenerated all four browser icon PNG sizes: 16, 32, 48 and 128 pixels.
+- [x] Added a source-contract regression test for the Gemini colour set and separate red slash.
+- [x] Bumped the manifest and package version to 1.4.2.
+- [ ] Verify that the owner's written approval explicitly covers the Gemini mark, the red slash overlay, the extension toolbar use and public distribution. The approval document has not been supplied to this repository or independently reviewed here.
+- [ ] Validate the 1.4.2 release package, checksum and all six browser jobs before replacing the previously validated 1.4.0 package.
