@@ -219,6 +219,22 @@ test("the thirteen display categories contain every existing service exactly onc
 });
 
 
+
+test("each service-category header controls every AI feature in that category and reflects mixed state", () => {
+  assert.match(script, /function categoryHideState\\(category\\)/);
+  assert.match(script, /function setProductHidden\\(id, checked\\)/);
+  assert.match(script, /function setCategoryHidden\\(category, checked\\)/);
+  assert.match(script, /for \\(const id of category\\.services\\) setProductHidden\\(id, checked\\)/);
+  assert.match(script, /const categoryToggleId = "category-hide-all-" \\+ category\\.id/);
+  assert.match(script, /categoryToggle\\.input\\.indeterminate = categoryState === null/);
+  assert.match(script, /document\\.getElementById\\("category-hide-all-" \\+ category\\.id\\)/);
+  assert.match(script, /input\\.indeterminate = categoryState === null/);
+  assert.match(script, /data-category-visibility/);
+  assert.match(popupStyles, /\\.category-master-control/);
+  assert.match(popup, /Choose what to hide/);
+  assert.match(readmeTesting, /Category-level Hide all controls/);
+});
+
 test("uses the AI Feature Hider name in both settings views", () => {
   assert.ok(popup.includes("<title>AI Feature Hider — Quick settings</title>"));
   assert.ok(options.includes("<title>AI Feature Hider — Full settings</title>"));
