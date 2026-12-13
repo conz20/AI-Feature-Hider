@@ -323,10 +323,20 @@
   }
   function referencedText(element, attributeName) {
     const ids = String(readAttribute(element, attributeName) || "").trim().split(/\s+/).filter(Boolean);
-    const document = element && element.ownerDocument;
-    if (!document || typeof document.getElementById !== "function") return "";
+    const ownerDocument = element && element.ownerDocument;
+    if (!ownerDocument || typeof ownerDocument.getElementById !== "function") return "";
+    const root = element && typeof element.getRootNode === "function"
+      ? element.getRootNode()
+      : ownerDocument;
     return normalizeText(ids.map((id) => {
-      const referenced = document.getElementById(id);
+      let referenced = null;
+      if (root && typeof root.getElementById === "function") {
+        referenced = root.getElementById(id);
+      } else if (root && typeof root.querySelector === "function" &&
+          globalThis.CSS && typeof globalThis.CSS.escape === "function") {
+        referenced = root.querySelector("#" + globalThis.CSS.escape(id));
+      }
+      if (!referenced) referenced = ownerDocument.getElementById(id);
       return referenced ? (referenced.textContent || "") : "";
     }).join(" "));
   }
