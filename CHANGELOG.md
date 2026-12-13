@@ -1,3 +1,12 @@
+## 1.6.0 - Optional Google Search Web filter
+
+- Add a separately saved Normal Google Search / Web results only choice to the toolbar popup and full settings page.
+- In Web results only mode, add Google's native `udm=14` parameter only to GET forms targeting the same supported Google host's `/search` route and containing a query field.
+- Do not intercept ordinary links, other Google services, POST forms, external form actions or cancelled submissions.
+- Keep Normal Google Search as the default; pausing the extension also pauses the Web filter behaviour.
+- Disclose that Google's Web filter may omit images, video, shopping and other rich result types, and that search terms are not read, stored or sent to the extension developer.
+- Add regression tests for supported form changes, duplicate parameters, invalid forms, service boundaries, pause state and the settings UI.
+
 ## 1.5.0 - Free Pause and Resume controls
 
 - Add an explicit Pause hiding / Resume hiding control to both the toolbar popup and full settings page.

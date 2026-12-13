@@ -14,7 +14,7 @@
   <p>Choose what to hide and what to keep visible. Each product has its own Hide all switch and individual options. On means hide; off means show.</p>
 </header>
 <section class="privacy-notice" aria-label="Privacy notice">
-  <strong>Privacy:</strong> On supported Google pages and Google Flow Music, this extension checks the page address (hostname and path, not query strings) and labelled interface text locally, only to identify and hide matching AI controls and panels. This includes accessible names and descriptions, control text, titles, tooltips and text in recognised AI panels. Some text may be inside collapsed or currently hidden labelled elements. It does not save page content or send page addresses or page text to the developer. Settings use browser sync when available, otherwise local extension storage. <a href="https://github.com/conz20/AI-Feature-Hider/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Read the privacy policy</a>.
+  <strong>Privacy:</strong> On supported Google pages and Google Flow Music, this extension checks the page address (hostname and path, not query strings) and labelled interface text locally, only to identify and hide matching AI controls and panels. This includes accessible names and descriptions, control text, titles, tooltips and text in recognised AI panels. Some text may be inside collapsed or currently hidden labelled elements. It does not save page content or send page addresses or page text to the developer. The optional Web results mode adds Google's own Web-filter parameter to a supported Search form when you submit a new search. It does not read or store your search query or send it to the developer or another service. Settings use browser sync when available, otherwise local extension storage. <a href="https://github.com/conz20/AI-Feature-Hider/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Read the privacy policy</a>.
 </section>
 <section class="master">
   <div><label for="master"><strong>Hide all AI features</strong></label><small>Switch all supported Google products and shared AI controls on or off.</small></div>
@@ -23,6 +23,14 @@
 <section class="pause-control" aria-label="Pause and resume hiding">
   <div><strong id="pause-status">Hiding is active</strong><small>Pause temporarily without changing your saved choices.</small></div>
   <button type="button" class="pause-toggle" id="pause-toggle" aria-pressed="false">Pause hiding</button>
+</section>
+<section class="search-mode-control" aria-label="Google Search behaviour">
+  <div><label for="search-mode"><strong>Google Search mode</strong></label><small>Choose the results style for searches submitted from Google's search box.</small></div>
+  <select id="search-mode" aria-describedby="search-mode-help">
+    <option value="normal">Normal Google Search</option>
+    <option value="web">Web results only</option>
+  </select>
+  <small id="search-mode-help">Web results only uses Google's own Web filter. Images, videos, shopping and other rich results may not appear. This setting is off by default.</small>
 </section>
 <p class="shortcut-hint">Keyboard shortcut: Alt+Shift+H (customisable in your browser's extension shortcuts).</p>
 <p id="status" role="status" aria-live="polite">Loading settings…</p>
