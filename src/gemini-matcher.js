@@ -527,7 +527,7 @@
   }
 
   function shouldHideElement(element, context, settings = {}) {
-    if (!element || typeof element !== "object") return false;
+    if (!element || typeof element !== "object" || settings.paused === true) return false;
     const service = serviceFor(context);
     if (settings.services && settings.services[service] === false) return false;
     const text = elementText(element);
@@ -545,6 +545,7 @@
   }
 
   function shouldHidePage(context, settings = {}) {
+    if (settings.paused === true) return false;
     const service = serviceFor(context);
     if (settings.services && settings.services[service] === false) return false;
     const wholePageFeature = {

@@ -69,3 +69,16 @@ footer{flex:none;color:#5f6368;font-size:10px;padding-top:5px}
 .category-heading p{margin:2px 0 0;color:#68736f;font-size:10px;line-height:1.35}
 .category-visibility,.visibility-status{display:inline-block;width:max-content;max-width:100%;padding:2px 6px;border:1px solid #d8e2de;border-radius:999px;background:#f3f6f4;color:#476158;font-size:9px;line-height:1.35;white-space:nowrap}
 .visibility-status{margin-top:3px}
+
+
+/* Reversible pause control: default popup surfaces remain light and white. */
+.pause-control{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;margin:7px 0 0;padding:8px 10px;border:1px solid #dce6e2;border-radius:8px;background:#fbfcfb}
+.pause-control>div{min-width:0;display:flex;flex-direction:column;gap:2px}
+.pause-control strong{font-size:12px;font-weight:600;color:#263b36}
+.pause-control small{font-size:10px;line-height:1.35;color:#5f6368}
+.pause-toggle{flex:none;min-height:32px;padding:6px 11px;border:1px solid var(--accent);border-radius:6px;background:#fff;color:var(--accent-deep);font:600 11px Arial,sans-serif;cursor:pointer}
+.pause-toggle[aria-pressed="true"]{background:var(--accent);color:#fff}
+.pause-toggle:hover{background:#f1f6f3}
+.pause-toggle[aria-pressed="true"]:hover{background:var(--accent-deep)}
+.pause-toggle:focus-visible{outline:2px solid var(--accent-deep);outline-offset:2px}
+.shortcut-hint{flex:none;margin:4px 2px 2px;color:#68736f;font-size:10px;line-height:1.3}

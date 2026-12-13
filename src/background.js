@@ -4,6 +4,51 @@
   const MESSAGE_TYPE = "AI_FEATURE_HIDER_RELOAD_FALLBACK";
   const STORAGE_PREFIX = "aiFeatureHiderFallback:";
 
+  const SETTINGS_KEY = "hideGeminiSettings";
+  function settingsStorageArea(browserApi) {
+    const storage = browserApi && browserApi.storage;
+    const supports = (area) => area && typeof area.get === "function" && typeof area.set === "function";
+    if (supports(storage && storage.sync)) return storage.sync;
+    if (supports(storage && storage.local)) return storage.local;
+    return null;
+  }
+  function createPauseToggleHandler(browserApi) {
+    let queue = Promise.resolve();
+    return function togglePausedState() {
+      queue = queue.then(() => new Promise((resolve) => {
+        const area = settingsStorageArea(browserApi);
+        if (!area) { resolve({ saved: false, paused: null }); return; }
+        try {
+          area.get(SETTINGS_KEY, (stored) => {
+            if (browserApi.runtime && browserApi.runtime.lastError) {
+              resolve({ saved: false, paused: null }); return;
+            }
+            const current = stored && stored[SETTINGS_KEY] &&
+              typeof stored[SETTINGS_KEY] === "object" && !Array.isArray(stored[SETTINGS_KEY])
+              ? stored[SETTINGS_KEY] : {};
+            const paused = current.paused !== true;
+            try {
+              area.set({ [SETTINGS_KEY]: Object.assign({}, current, { paused }) }, () => {
+                resolve({ saved: !(browserApi.runtime && browserApi.runtime.lastError), paused });
+              });
+            } catch { resolve({ saved: false, paused: null }); }
+          });
+        } catch { resolve({ saved: false, paused: null }); }
+      }));
+      return queue;
+    };
+  }
+  function installPauseShortcutListener(browserApi) {
+    const onCommand = browserApi && browserApi.commands && browserApi.commands.onCommand;
+    if (!onCommand || typeof onCommand.addListener !== "function") return null;
+    const toggle = createPauseToggleHandler(browserApi);
+    onCommand.addListener((command) => {
+      if (command === "toggle-hiding") toggle().catch(() => {});
+    });
+    return toggle;
+  }
+
+
   function storageGet(area, key, browserApi) {
     return new Promise((resolve) => {
       try {
@@ -153,11 +198,14 @@
     return handle;
   }
 
-  const api = Object.freeze({ matchesSupportedUrl, createReloadFallbackHandler, installReloadFallbackListener });
+  const api = Object.freeze({ matchesSupportedUrl, createReloadFallbackHandler, installReloadFallbackListener, settingsStorageArea, createPauseToggleHandler, installPauseShortcutListener });
   root.AIFeatureHiderReloadFallback = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
   if (root.chrome && root.chrome.runtime && root.chrome.runtime.onMessage) {
     installReloadFallbackListener(root.chrome);
+  }
+  if (root.chrome && root.chrome.commands && root.chrome.commands.onCommand) {
+    installPauseShortcutListener(root.chrome);
   }
 })(globalThis);
