@@ -11,6 +11,7 @@ const popup = fs.readFileSync(path.join(root, "popup.html"), "utf8");
 const options = fs.readFileSync(path.join(root, "options.html"), "utf8");
 const popupStyles = fs.readFileSync(path.join(root, "popup.css"), "utf8");
 const optionsStyles = fs.readFileSync(path.join(root, "options.css"), "utf8");
+const contentHideStyles = fs.readFileSync(path.join(root, "src", "hide-gemini.css"), "utf8");
 const testingDocs = fs.readFileSync(path.join(root, "TESTING.md"), "utf8");
 
 test("all service rows use locally bundled product images with no text-badge fallback", () => {
@@ -38,6 +39,8 @@ test("toolbar popup uses readable controls and a reliable vertical scroll region
   assert.match(popupStyles, /\.settings-scroll[^}]*-webkit-overflow-scrolling:\s*touch/s);
   assert.match(popupStyles, /\.service\{[^}]*min-height:\s*48px/s);
   assert.match(popupStyles, /\.feature-copy label\{[^}]*font-size:\s*14px/s);
+  assert.match(popupStyles, /body\.popup-view \.feature-copy small\{display:block/);
+  assert.match(optionsStyles, /body\.options-view \.feature-copy label \{ font-size: 15px;/);
   assert.match(popup, /class="settings-scroll"/);
   assert.doesNotMatch(popupStyles, /grid-template-columns/);
   assert.match(popupStyles, /\.product-options-content\[hidden\]/);
@@ -47,7 +50,9 @@ test("hidden AI content collapses empty Google layout wrappers without hiding ne
   const contentScript = fs.readFileSync(path.join(root, "src", "content.js"), "utf8");
   assert.match(contentScript, /function collapseEmptyAiLayoutAncestors\(/);
   assert.match(contentScript, /data-hide-gemini-empty-layout/);
-  assert.match(popupStyles, /data-hide-gemini-empty-layout/);
+  assert.match(contentHideStyles, /\[data-hide-gemini-empty-layout="true"\]/);
+  assert.match(contentScript, /layoutRootsToRefresh/);
+  assert.match(contentScript, /matcher\.shouldHideElement\(current, getPageContext\(\), settings\)/);
 });
 
 test("each product has a visible Hide all label and an accessible individual-options dropdown", () => {
