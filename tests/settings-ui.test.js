@@ -11,6 +11,7 @@ const popup = fs.readFileSync(path.join(root, "popup.html"), "utf8");
 const options = fs.readFileSync(path.join(root, "options.html"), "utf8");
 const popupStyles = fs.readFileSync(path.join(root, "popup.css"), "utf8");
 const optionsStyles = fs.readFileSync(path.join(root, "options.css"), "utf8");
+const testingDocs = fs.readFileSync(path.join(root, "TESTING.md"), "utf8");
 
 test("all service rows use locally bundled product images with no text-badge fallback", () => {
   assert.match(script, /const SERVICE_ICON_FILES = \{/);
@@ -218,6 +219,22 @@ test("the thirteen display categories contain every existing service exactly onc
   assert.deepEqual([...categoryIds].sort(), [...serviceIds].sort());
 });
 
+
+
+test("each service-category header controls every AI feature in that category and reflects mixed state", () => {
+  assert.match(script, /function categoryHideState\(category\)/);
+  assert.match(script, /function setProductHidden\(id, checked\)/);
+  assert.match(script, /function setCategoryHidden\(category, checked\)/);
+  assert.match(script, /for \(const id of category\.services\) setProductHidden\(id, checked\)/);
+  assert.match(script, /const categoryToggleId = "category-hide-all-" \+ category\.id/);
+  assert.match(script, /categoryToggle\.input\.indeterminate = categoryState === null/);
+  assert.match(script, /document\.getElementById\("category-hide-all-" \+ category\.id\)/);
+  assert.match(script, /input\.indeterminate = categoryState === null/);
+  assert.match(script, /data-category-visibility/);
+  assert.match(popupStyles, /\.category-master-control/);
+  assert.match(popup, /Choose what to hide/);
+  assert.match(testingDocs, /Category-level Hide all controls/);
+});
 
 test("uses the AI Feature Hider name in both settings views", () => {
   assert.ok(popup.includes("<title>AI Feature Hider — Quick settings</title>"));

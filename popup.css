@@ -61,7 +61,10 @@ footer{flex:none;color:#5f6368;font-size:10px;padding-top:5px}
 /* Clear product-family headings and plain-language visibility states. */
 .service-category{margin:0 0 10px}
 .category-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 6px;border-bottom:1px solid #dfe5e2}
-.category-heading-copy{min-width:0}
+.category-heading-copy{min-width:0;flex:1}
+.category-heading-controls{display:flex;align-items:center;gap:7px;flex:none}
+.category-master-control{display:flex;align-items:center;gap:4px;flex:none}
+.category-hide-all-label{font-size:9px;font-weight:600;color:#5f6368;white-space:nowrap}
 .category-heading h3{margin:0;color:#263b36;font-size:12px;font-weight:700;line-height:1.3}
 .category-heading p{margin:2px 0 0;color:#68736f;font-size:10px;line-height:1.35}
 .category-visibility,.visibility-status{display:inline-block;width:max-content;max-width:100%;padding:2px 6px;border:1px solid #d8e2de;border-radius:999px;background:#f3f6f4;color:#476158;font-size:9px;line-height:1.35;white-space:nowrap}

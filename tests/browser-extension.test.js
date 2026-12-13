@@ -70,6 +70,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       const scroll = document.querySelector(".settings-scroll");
       return document.querySelectorAll("#services input[id^=service-]").length === 48 &&
         document.querySelectorAll("#services input[id^=feature-]").length === 89 &&
+        document.querySelectorAll("#services input[id^=category-hide-all-]").length === 13 &&
         scroll && scroll.scrollHeight > scroll.clientHeight;
     }, null, { timeout: 15000 });
     const popupLayout = await popup.evaluate(() => {
@@ -146,6 +147,53 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     await groupToggles.first().click();
     assert.equal(await groupToggles.first().getAttribute("aria-expanded"), "true");
     assert.equal(await popup.locator("#services input[id^=\"feature-\"]").count(), 89);
+
+    // Category-level, product-level and individual controls must stay in sync.
+    // Search and Shopping form one category containing two products.
+    const searchShoppingHideAll = popup.locator("#category-hide-all-search-shopping");
+    assert.equal(await searchShoppingHideAll.count(), 1, "The Search and Shopping category needs one Hide all switch.");
+    assert.equal(await searchShoppingHideAll.isChecked(), true, "All AI features start hidden.");
+    await searchShoppingHideAll.uncheck();
+    const searchAndShoppingFeatureIds = [
+      "overview", "aimode", "searchPersonal", "searchTryOn", "shoppingTryOn"
+    ];
+    await popup.waitForFunction((ids) => ids.every((id) => document.querySelector("#feature-" + id)?.checked === false), searchAndShoppingFeatureIds);
+    assert.equal(await popup.locator("#service-search").isChecked(), false);
+    assert.equal(await popup.locator("#service-shopping").isChecked(), false);
+
+    // An individual feature can be enabled without enabling its siblings.
+    await popup.locator("#feature-overview").check();
+    await popup.waitForFunction(() =>
+      document.querySelector("#category-hide-all-search-shopping")?.indeterminate === true &&
+      document.querySelector("#service-search")?.indeterminate === true &&
+      document.querySelector("#service-shopping")?.checked === false
+    );
+    assert.equal(await popup.locator("#feature-aimode").isChecked(), false);
+    assert.equal(await popup.locator("#feature-shoppingTryOn").isChecked(), false);
+
+    // Turning the category back on hides every feature in every product again.
+    await searchShoppingHideAll.check();
+    await popup.waitForFunction((ids) => ids.every((id) => document.querySelector("#feature-" + id)?.checked === true), searchAndShoppingFeatureIds);
+    assert.equal(await popup.locator("#service-search").isChecked(), true);
+    assert.equal(await popup.locator("#service-shopping").isChecked(), true);
+    assert.equal(await searchShoppingHideAll.isChecked(), true);
+    assert.equal(await searchShoppingHideAll.evaluate((input) => input.indeterminate), false);
+
+    // Turning the category off again restores all category AI features.
+    await searchShoppingHideAll.uncheck();
+    await popup.waitForFunction((ids) => ids.every((id) => document.querySelector("#feature-" + id)?.checked === false), searchAndShoppingFeatureIds);
+    assert.equal(await popup.locator("#service-search").isChecked(), false);
+    assert.equal(await popup.locator("#service-shopping").isChecked(), false);
+
+    // Product-level Hide all still controls just its own product.
+    await popup.locator("#service-search").check();
+    await popup.waitForFunction(() =>
+      ["overview", "aimode", "searchPersonal", "searchTryOn"].every((id) => document.querySelector("#feature-" + id)?.checked === true) &&
+      document.querySelector("#feature-shoppingTryOn")?.checked === false &&
+      document.querySelector("#category-hide-all-search-shopping")?.indeterminate === true
+    );
+    await popup.locator("#service-search").uncheck();
+    await popup.waitForFunction((ids) => ids.every((id) => document.querySelector("#feature-" + id)?.checked === false), searchAndShoppingFeatureIds);
 
     await context.route("https://mail.google.com/**", (route) => route.fulfill({
       status: 200,

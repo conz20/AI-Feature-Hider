@@ -391,6 +391,12 @@ function groupHideState(ids, serviceEnabled = true) {
 function productHideState(id) {
   return groupHideState(SERVICE_FEATURE_IDS[id] || [], settings.services[id] !== false);
 }
+function categoryHideState(category) {
+  const states = category.services.map((id) => productHideState(id));
+  if (states.length && states.every((state) => state === true)) return true;
+  if (states.every((state) => state === false)) return false;
+  return null;
+}
 function globalHideStates() {
   return [
     groupHideState(SERVICE_FEATURE_IDS.shared || []),
@@ -439,6 +445,13 @@ function syncControlsFromSettings() {
     const productState = productHideState(id);
     input.checked = productState === true;
     input.indeterminate = productState === null;
+  }
+  for (const category of SERVICE_CATEGORIES) {
+    const input = document.getElementById("category-hide-all-" + category.id);
+    if (!input) continue;
+    const categoryState = categoryHideState(category);
+    input.checked = categoryState === true;
+    input.indeterminate = categoryState === null;
   }
   for (const id of featureIds) {
     const input = document.getElementById("feature-" + id);
@@ -513,6 +526,20 @@ const SERVICE_FEATURE_IDS = {
   colab: ["colabAI"],
   ccApp: ["ccApp"]
 };
+
+function setProductHidden(id, checked) {
+  const ids = SERVICE_FEATURE_IDS[id] || [];
+  if (ids.length) {
+    settings.services[id] = true;
+    for (const featureId of ids) settings.features[featureId] = checked;
+  } else {
+    settings.services[id] = checked;
+  }
+}
+
+function setCategoryHidden(category, checked) {
+  for (const id of category.services) setProductHidden(id, checked);
+}
 
 const FEATURE_ITEMS = new Map(GROUPS.flatMap(([, items]) => items.map((item) => [item[0], item])));
 const collapsedProducts = new Set();
@@ -601,11 +628,10 @@ function renderProductGroup(id, label, description, featureIdsForProduct, isShar
     productState === true,
     "Hide all AI features in " + label,
     (checked) => {
-      if (featureIdsForProduct.length) {
-        if (!isShared) settings.services[id] = true;
+      if (isShared) {
         for (const featureId of featureIdsForProduct) settings.features[featureId] = checked;
       } else {
-        settings.services[id] = checked;
+        setProductHidden(id, checked);
       }
       save();
     }
@@ -675,8 +701,31 @@ function renderServiceCategory(category) {
   const statusLabel = document.createElement("span");
   statusLabel.className = "category-visibility";
   statusLabel.dataset.categoryVisibility = category.id;
+  const categoryState = categoryHideState(category);
   statusLabel.textContent = visibilityLabel(category.services.map((id) => productHideState(id)));
-  heading.append(copy, statusLabel);
+  const headingControls = document.createElement("div");
+  headingControls.className = "category-heading-controls";
+  headingControls.append(statusLabel);
+  const categoryMasterControl = document.createElement("div");
+  categoryMasterControl.className = "category-master-control";
+  const categoryMasterLabel = document.createElement("label");
+  categoryMasterLabel.className = "category-hide-all-label";
+  categoryMasterLabel.textContent = "Hide all";
+  const categoryToggleId = "category-hide-all-" + category.id;
+  categoryMasterLabel.htmlFor = categoryToggleId;
+  const categoryToggle = makeSwitch(
+    categoryToggleId,
+    categoryState === true,
+    "Hide all AI features in " + category.label,
+    (checked) => {
+      setCategoryHidden(category, checked);
+      save();
+    }
+  );
+  categoryToggle.input.indeterminate = categoryState === null;
+  categoryMasterControl.append(categoryMasterLabel, categoryToggle.wrap);
+  headingControls.append(categoryMasterControl);
+  heading.append(copy, headingControls);
   section.append(heading);
   for (const id of category.services) {
     const item = SERVICE_LIST.find((entry) => entry[0] === id);
