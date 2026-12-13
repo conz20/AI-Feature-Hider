@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Feature Hider for Google Workspace™",
   "short_name": "AI Feature Hider",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Hide Gemini™ buttons, side panels and other visible AI controls across supported Google services.",
   "content_scripts": [
     {
@@ -1574,5 +1574,8 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "src/background.js"
   }
 }
