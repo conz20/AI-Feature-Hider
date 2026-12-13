@@ -113,3 +113,10 @@ test("does not inject into unsupported pages", async () => {
   assert.deepEqual(result, { injected: false, alreadyPresent: false });
   assert.equal(executeCount, 0);
 });
+
+test("the toolbar popup invokes the scoped injector when it opens", () => {
+  const { readFileSync } = require("node:fs");
+  const { join } = require("node:path");
+  const popup = readFileSync(join(__dirname, "..", "popup.js"), "utf8");
+  assert.match(popup, /ensureActiveTabContentScript\(globalThis\.chrome\)/);
+});
