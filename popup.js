@@ -359,11 +359,13 @@ function makeServiceIcon(id) {
 }
 
 const serviceIds = SERVICE_LIST.map(([id]) => id);
-const defaults = () => ({ features: Object.fromEntries(featureIds.map((id) => [id, true])), services: Object.fromEntries(serviceIds.map((id) => [id, true])) });
+const defaults = () => ({ paused: false, features: Object.fromEntries(featureIds.map((id) => [id, true])), services: Object.fromEntries(serviceIds.map((id) => [id, true])) });
 const master = document.getElementById("master");
 const serviceList = document.getElementById("services");
 const status = document.getElementById("status");
 const openOptionsButton = document.getElementById("open-options");
+const pauseToggle = document.getElementById("pause-toggle");
+const pauseStatus = document.getElementById("pause-status");
 
 // A Google tab may have been open before the extension was installed or reloaded.
 // Opening the toolbar popup grants temporary access to that tab; initialise only
@@ -373,6 +375,12 @@ if (globalThis.AIFeatureHiderActiveTab && globalThis.chrome) {
 }
 if (openOptionsButton && chrome.runtime && typeof chrome.runtime.openOptionsPage === "function") {
   openOptionsButton.addEventListener("click", () => chrome.runtime.openOptionsPage());
+}
+if (pauseToggle) {
+  pauseToggle.addEventListener("click", () => {
+    settings.paused = settings.paused !== true;
+    save();
+  });
 }
 
 const storageSelection = globalThis.HideGeminiStorage
@@ -433,6 +441,13 @@ function syncVisibilityLabels() {
 function syncControlsFromSettings() {
   master.checked = allHidden();
   master.indeterminate = globalPartiallyHidden();
+  const paused = settings.paused === true;
+  if (pauseToggle) {
+    pauseToggle.textContent = paused ? "Resume hiding" : "Pause hiding";
+    pauseToggle.setAttribute("aria-pressed", String(paused));
+    pauseToggle.setAttribute("aria-label", paused ? "Resume AI feature hiding" : "Pause AI feature hiding");
+  }
+  if (pauseStatus) pauseStatus.textContent = paused ? "Hiding is paused" : "Hiding is active";
   const sharedInput = document.getElementById("shared-hide-all");
   if (sharedInput) {
     const sharedState = groupHideState(SERVICE_FEATURE_IDS.shared || []);
