@@ -34,12 +34,11 @@ test("loads the extension in the selected Chromium-based browser and verifies li
 
   try {
     const diagnostic = (message) => {
-      process.stderr.write("[browser-test] " + browserLabel + ": " + message + "\\n");
+      process.stderr.write("[browser-test] " + browserLabel + ": " + message + "\n");
     };
     diagnostic("launching persistent browser context; executable=" + (executablePath || "Playwright Chromium"));
     context = await chromium.launchPersistentContext(userDataDir, {
       timeout: 30000,
-      dumpio: true,
       ...(executablePath ? { executablePath } : { channel: "chromium" }),
       headless: process.env.BROWSER_HEADLESS !== "0",
       ignoreDefaultArgs: ["--disable-extensions"],
@@ -68,13 +67,16 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     }
     diagnostic("popup page loaded; URL=" + popup.url());
     try {
+      diagnostic("waiting for static popup master control");
       await popup.locator("#master").waitFor({ state: "attached", timeout: 15000 });
+      diagnostic("master control attached");
     } catch (error) {
       const state = await popup.locator("body").innerText().catch(() => "no readable popup body");
       throw new Error("Extension popup did not load. url=" + popup.url() + " body=" + state, { cause: error });
     }
     console.log("[browser-test] popup-ready");
     // Wait for asynchronous settings rendering before measuring the popup's scroll area.
+    diagnostic("waiting for stored settings and category/product/feature switches");
     await popup.waitForFunction(() => {
       const scroll = document.querySelector(".settings-scroll");
       return document.querySelectorAll("#services input[id^=service-]").length === 48 &&
@@ -82,6 +84,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         document.querySelectorAll("#services input[id^=category-hide-all-]").length === 13 &&
         scroll && scroll.scrollHeight > scroll.clientHeight;
     }, null, { timeout: 15000 });
+    diagnostic("popup rendered all switches and scroll layout");
     const popupLayout = await popup.evaluate(() => {
       const scroll = document.querySelector(".settings-scroll");
       return {
@@ -101,10 +104,12 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.ok(popupDescriptions.length > 0, "Service and feature descriptions should remain available in the page markup.");
     assert.ok(popupDescriptions.every((display) => display === "none"), "The compact toolbar popup must hide description blocks instead of expanding each row.");
 
+    diagnostic("waiting for local service icons to finish loading");
     await popup.waitForFunction(() => {
       const images = [...document.querySelectorAll("#services img.service-icon")];
       return images.length === 49 && images.every((image) => image.complete && image.naturalWidth > 0);
-    }, { timeout: 15000 });
+    }, null, { timeout: 15000 });
+    diagnostic("all local service icons loaded");
     const serviceIconState = await popup.locator("#services img.service-icon").evaluateAll((images) => ({
       total: images.length,
       allDecorative: images.every((image) => image.getAttribute("aria-hidden") === "true" && image.alt === ""),
