@@ -9,7 +9,7 @@
 - Main commit: `0af512a04e20f2b43e3c675c59f43385db6c5496`.
 - GitHub Actions run #781: all seven jobs passed; 125 Node test entries (123 passed, 0 failed, 2 skipped).
 - Package artifact: [#16624197478](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16624197478).
-- Inner ZIP: `ai-feature-hider-1.4.1.zip`.
+- Inner ZIP: `ai-feature-hider-1.4.0.zip`.
 - SHA-256: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54` (verified against `SHA256SUMS.txt`).
 - Store images: [artifact #16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742); includes the required 440×280 promo PNG, two 1280×800 settings screenshots and two 360×600 popup previews.
 - The package and images are the exact artifacts produced by the post-merge `main` workflow. The Chrome Web Store listing remains a draft; no submission or approval is claimed.
