@@ -95,6 +95,7 @@
   let observer = null;
   const observedShadowRoots = new Set();
   const pendingScanRoots = new Set();
+  const verificationRoots = new Set();
   let scanFrame = 0;
   let recoveryRequested = false;
   let userHasInteracted = false;
@@ -282,6 +283,10 @@
           typeof other.contains === "function" && other.contains(root))
       );
       for (const root of minimalRoots) scan(root);
+      scheduleRecoveryVerification([
+        ...minimalRoots,
+        ...Array.from(observedShadowRoots)
+      ]);
     });
   }
 
@@ -335,6 +340,7 @@
     userHasInteracted = true;
     if (recoveryTimer) clearTimeout(recoveryTimer);
     recoveryTimer = null;
+    verificationRoots.clear();
   }
 
   function verifyAndRecover() {
@@ -346,24 +352,33 @@
       }, 120);
       return;
     }
-    const shouldHidePage = typeof matcher.shouldHidePage === "function" &&
+
+    const rootsToCheck = Array.from(verificationRoots);
+    verificationRoots.clear();
+    if (rootsToCheck.length === 0) return;
+
+    const wholePageNeedsHiding = rootsToCheck.includes(document.documentElement) &&
+      typeof matcher.shouldHidePage === "function" &&
       matcher.shouldHidePage(getPageContext(), settings);
-    const unresolved = (shouldHidePage &&
+    const unresolved = (wholePageNeedsHiding &&
       (document.documentElement.getAttribute(HIDDEN_PAGE_ATTRIBUTE) !== "true" ||
         !isWholePageActuallyHidden())) ||
-      hasUnhiddenMatches(document.documentElement) ||
-      Array.from(observedShadowRoots).some((shadowRoot) =>
-        shadowRoot.host && shadowRoot.host.isConnected && hasUnhiddenMatches(shadowRoot)
-      );
+      rootsToCheck.some((root) => {
+        if (root === document.documentElement) return hasUnhiddenMatches(root);
+        if (root.nodeType === Node.DOCUMENT_FRAGMENT_NODE && root.host &&
+            !root.host.isConnected) return false;
+        return hasUnhiddenMatches(root);
+      });
 
     if (!unresolved) return;
 
     const remaining = MAX_LIVE_HIDE_WINDOW_MS - (Date.now() - recoveryWindowStartedAt);
     if (remaining > 0) {
+      for (const root of rootsToCheck) verificationRoots.add(root);
       recoveryTimer = setTimeout(() => {
         recoveryTimer = null;
         verifyAndRecover();
-      }, Math.min(350, Math.max(120, remaining)));
+      }, remaining);
       return;
     }
 
@@ -376,8 +391,15 @@
     }
   }
 
-  function scheduleRecoveryVerification() {
+  function scheduleRecoveryVerification(roots = [document.documentElement]) {
+    for (const root of roots) {
+      if (root && (root.nodeType === Node.ELEMENT_NODE ||
+          root.nodeType === Node.DOCUMENT_FRAGMENT_NODE)) {
+        verificationRoots.add(root);
+      }
+    }
     if (recoveryRequested || userHasInteracted || recoveryTimer) return;
+    recoveryWindowStartedAt = Date.now();
     recoveryTimer = setTimeout(() => {
       recoveryTimer = null;
       verifyAndRecover();
@@ -441,6 +463,10 @@
       });
       updatePageVisibility();
       rescanKnownRoots();
+      scheduleRecoveryVerification([
+        document.documentElement,
+        ...Array.from(observedShadowRoots)
+      ]);
     });
   }
 
@@ -450,9 +476,15 @@
     if (pageKey === lastPageKey) return;
     lastPageKey = pageKey;
     recoveryWindowStartedAt = Date.now();
+    if (recoveryTimer) clearTimeout(recoveryTimer);
+    recoveryTimer = null;
+    verificationRoots.clear();
     updatePageVisibility();
     rescanKnownRoots();
-    scheduleRecoveryVerification();
+    scheduleRecoveryVerification([
+      document.documentElement,
+      ...Array.from(observedShadowRoots)
+    ]);
   }
 
   lastPageKey = getPageContext().hostname + getPageContext().pathname;
@@ -512,5 +544,8 @@
       once: true
     });
   }
-  scheduleRecoveryVerification();
+  scheduleRecoveryVerification([
+    document.documentElement,
+    ...Array.from(observedShadowRoots)
+  ]);
 })();
