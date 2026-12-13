@@ -201,7 +201,7 @@ test("uses Manifest V3 and the expected extension identity", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "AI Feature Hider for Google Workspace™");
   assert.equal(manifest.short_name, "AI Feature Hider");
-  assert.equal(manifest.version, "1.4.2");
+  assert.equal(manifest.version, "1.4.3");
 });
 
 test("uses the Gemini sparkle with a separate red blocked slash", () => {
@@ -313,7 +313,7 @@ test("loads the storage adapter and active-tab helper before the popup without a
   const [contentScript] = manifest.content_scripts;
   assert.deepEqual(contentScript.js, ["src/storage.js", "src/gemini-matcher.js", "src/content.js"]);
   assert.deepEqual(contentScript.css, ["src/hide-gemini.css"]);
-  assert.equal(contentScript.run_at, "document_idle");
+  assert.equal(contentScript.run_at, "document_start");
   assert.match(popup, /<script src="src\/storage\.js"><\/script>/);
   assert.ok(popup.includes('<script src="src/active-tab.js"></script>'));
   const options = readFileSync(join(__dirname, "..", "options.html"), "utf8");
