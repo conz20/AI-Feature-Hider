@@ -143,3 +143,16 @@ test("verifies rendered visibility, not only the extension marker, before decidi
   assert.match(contentScript, /getComputedStyle\(/);
   assert.match(contentScript, /!isActuallyHidden\(element\)/);
 });
+
+
+test("does not rescan newly discovered Shadow DOM roots twice during the same full scan", () => {
+  assert.match(contentScript, /const existingShadowRoots = Array\.from\(observedShadowRoots\);[\s\S]*scan\(document\.documentElement\);[\s\S]*for \(const shadowRoot of existingShadowRoots\)/);
+});
+
+test("only promotes a mutation to a heading-led panel after a recognised heading is found", () => {
+  const start = contentScript.indexOf("  function nearestPanelContainer(element) {");
+  const end = contentScript.indexOf("\n  function scheduleScans", start);
+  const helper = contentScript.slice(start, end);
+  assert.match(helper, /current\.querySelector\(headingSelector\)/);
+  assert.match(helper, /matcher\.shouldHideElement\(current, getPageContext\(\), settings\)/);
+});
