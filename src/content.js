@@ -135,6 +135,18 @@
     }
   }
 
+  function installShadowRootStyles(shadowRoot) {
+    if (shadowRoot.querySelector("style[data-ai-feature-hider-shadow-styles]")) return;
+
+    const style = document.createElement("style");
+    style.setAttribute("data-ai-feature-hider-shadow-styles", "true");
+    style.textContent =
+      '[data-hide-gemini-google-workspace="true"] {' +
+      "display: none !important; visibility: hidden !important;" +
+      "}";
+    shadowRoot.prepend(style);
+  }
+
   function observeOpenShadowRoots(root) {
     if (!observer || !root || typeof root.querySelectorAll !== "function") return;
 
@@ -147,6 +159,7 @@
       if (!shadowRoot || observedShadowRoots.has(shadowRoot)) continue;
       observedShadowRoots.add(shadowRoot);
       observer.observe(shadowRoot, OBSERVER_OPTIONS);
+      installShadowRootStyles(shadowRoot);
       scan(shadowRoot);
     }
   }
