@@ -243,7 +243,15 @@
       if (!headingText) continue;
       let current = heading.parentElement;
       for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
-        if (String(current.tagName || "").toLowerCase() !== "div") continue;
+        const tagName = String(current.tagName || "").toLowerCase();
+        // A recognised semantic panel is the smallest safe hiding target.
+        // Do not hide a surrounding div that may also contain ordinary results.
+        if ((tagName === "section" || tagName === "article" || tagName === "aside") &&
+            matcher.shouldHideElement(current, getPageContext(), settings)) {
+          updateElement(current, true);
+          break;
+        }
+        if (tagName !== "div") continue;
         const panelText = (current.textContent || "").replace(/\s+/g, " ").trim();
         // Skip a wrapper that contains only the heading. Prefer the nearest
         // small container that also holds the answer, and never walk up to the
@@ -416,7 +424,15 @@
       if (!headingText) continue;
       let current = heading.parentElement;
       for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
-        if (String(current.tagName || "").toLowerCase() !== "div") continue;
+        const tagName = String(current.tagName || "").toLowerCase();
+        // Match updateHeadingPanelContainers: a recognised semantic panel is
+        // the leaf target, not the wider results container around it.
+        if ((tagName === "section" || tagName === "article" || tagName === "aside") &&
+            matcher.shouldHideElement(current, getPageContext(), settings)) {
+          candidates.add(current);
+          break;
+        }
+        if (tagName !== "div") continue;
         const panelText = (current.textContent || "").replace(/\s+/g, " ").trim();
         // Match updateHeadingPanelContainers exactly: do not treat a wrapper
         // containing only a heading as an unresolved AI panel.
