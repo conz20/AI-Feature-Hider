@@ -242,3 +242,15 @@ test("uses the AI Feature Hider name in both settings views", () => {
   assert.ok(popup.includes("<h1>AI Feature Hider</h1>"));
   assert.ok(options.includes("<h1>AI Feature Hider</h1>"));
 });
+
+
+test("pause and resume controls are shared by quick and full settings", () => {
+  assert.match(popup, /id="pause-toggle"/);
+  assert.match(options, /id="pause-toggle"/);
+  assert.match(popupStyles, /\.pause-control/);
+  assert.match(popupStyles, /\.pause-toggle/);
+  assert.match(script, /function syncControlsFromSettings\(\)/);
+  assert.match(script, /settings\.paused/);
+  assert.match(script, /Pause hiding/);
+  assert.match(script, /Resume hiding/);
+});
