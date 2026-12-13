@@ -259,7 +259,7 @@
 
   function installShadowRootStyles(shadowRoot) {
     const selector = '[data-hide-gemini-google-workspace="true"]';
-    const rule = selector + "{display:none !important;visibility:hidden !important;}";
+    const rule = selector + ', [data-hide-gemini-empty-layout="true"]{display:none !important;visibility:hidden !important;}';
 
     // Prefer a constructed stylesheet: unlike a page-created <style> element,
     // it is not dependent on the host page allowing inline style elements.
@@ -594,8 +594,13 @@
   observer = new MutationObserver((records) => {
     refreshForRouteChange();
     const rootsToScan = new Set();
+    const layoutRootsToRefresh = new Set();
 
     for (const record of records) {
+      const affectedElement = record.target && record.target.nodeType === Node.ELEMENT_NODE
+        ? record.target
+        : record.target && record.target.parentElement;
+      if (affectedElement) layoutRootsToRefresh.add(affectedElement);
       if (record.type === "childList") {
         // A label can be replaced by setting textContent, so resolve ARIA
         // references in the same document or Shadow DOM root.
@@ -623,6 +628,7 @@
       }
     }
 
+    for (const root of layoutRootsToRefresh) collapseEmptyAiLayoutAncestors(root, true);
     scheduleScans(rootsToScan);
   });
 
