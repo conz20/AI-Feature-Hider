@@ -19,6 +19,8 @@
 
 **Short description:** Hide Gemini™ buttons, side panels and other visible AI controls across supported Google services.
 
+The optional Google Search mode can also use Google's native Web results filter for new searches submitted from the Google Search box. Normal Search remains the default. Google's Web filter may omit images, videos, shopping and other rich results.
+
 **Category:** Productivity
 
 **Language:** English

@@ -254,3 +254,15 @@ test("pause and resume controls are shared by quick and full settings", () => {
   assert.match(script, /Pause hiding/);
   assert.match(script, /Resume hiding/);
 });
+
+
+test("Google Search mode is shared by the quick and full settings views", () => {
+  assert.match(popup, /id="search-mode"/);
+  assert.match(options, /id="search-mode"/);
+  assert.match(popup, /value="normal"/);
+  assert.match(popup, /value="web"/);
+  assert.match(popupStyles, /\.search-mode-control/);
+  assert.match(script, /settings\.searchMode/);
+  assert.match(script, /searchModeSelect\.addEventListener\("change"/);
+  assert.match(popup, /Images, videos, shopping and other rich results may not appear/);
+});
