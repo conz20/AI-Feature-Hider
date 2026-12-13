@@ -1,3 +1,11 @@
+## 1.5.0 - Free Pause and Resume controls
+
+- Add an explicit Pause hiding / Resume hiding control to both the toolbar popup and full settings page.
+- Pause temporarily disables matching-element and whole-page hiding without rewriting any product, category or individual feature preference; resuming restores the exact saved choices.
+- Add the `Alt+Shift+H` keyboard shortcut, using the same browser sync/local storage fallback as the settings UI.
+- Preserve the original toolbar icon artwork and light-mode popup palette; the icon's white tile and neutral border help it remain distinct on light and dark browser toolbars.
+- Add regression coverage for pause state, storage fallback, preference preservation, shortcut dispatch and settings-page controls.
+
 ## 1.4.5 - Category-wide Hide all controls
 
 - Add a Hide all switch to every product-family header, applying the change to every product and AI feature inside that category.

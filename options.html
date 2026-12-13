@@ -20,6 +20,11 @@
   <div><label for="master"><strong>Hide all AI features</strong></label><small>Switch all supported Google products and shared AI controls on or off.</small></div>
   <label class="switch"><input id="master" type="checkbox"><span aria-hidden="true"></span><span class="sr-only">Hide all</span></label>
 </section>
+<section class="pause-control" aria-label="Pause and resume hiding">
+  <div><strong id="pause-status">Hiding is active</strong><small>Pause temporarily without changing your saved choices.</small></div>
+  <button type="button" class="pause-toggle" id="pause-toggle" aria-pressed="false">Pause hiding</button>
+</section>
+<p class="shortcut-hint">Keyboard shortcut: Alt+Shift+H (customisable in your browser's extension shortcuts).</p>
 <p id="status" role="status" aria-live="polite">Loading settings…</p>
 <div class="settings-scroll" aria-label="Settings list">
   <h2 class="section-heading">Choose what to hide</h2>

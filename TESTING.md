@@ -131,3 +131,12 @@ A normal extension cannot change Chrome's address-bar or toolbar controls, Setti
 ## Verification limits
 
 Automated tests exercise representative HTML and accessibility patterns, but they cannot prove that every current Google interface variant has been recognised. Google may rename, move or rebuild controls; a control or panel with no useful accessible name, tooltip, heading or associated label may still remain visible. Manual checks on current live Google pages in Chrome and the other intended Chromium browsers are required before the release is described as fully verified.
+
+
+## Pause and resume hiding
+
+- In the toolbar popup and full settings page, select **Pause hiding**. All matching AI controls and whole-page destinations should become visible immediately on supported tabs.
+- Confirm the values of all category, product and individual feature switches remain unchanged while paused.
+- Select **Resume hiding**. The exact saved choices should be reapplied to already-open supported tabs without requiring a page reload.
+- Press `Alt+Shift+H` to toggle pause/resume. The browser's extension-shortcut settings can be used to change the suggested shortcut.
+- Confirm the shortcut uses sync storage when available and local extension storage otherwise; no network request, account, activation or paid feature is involved.
