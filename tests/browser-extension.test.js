@@ -249,10 +249,32 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       const lightDomControl = document.querySelector("#ai-added-while-visible");
       return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
     }, { timeout: 10000 });
-    await gmail.waitForFunction(() => {
-      const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
-      return shadowControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
-    }, { timeout: 10000 });
+    try {
+      await gmail.waitForFunction(() => {
+        const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
+        return shadowControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      }, { timeout: 10000 });
+    } catch (error) {
+      const state = await gmail.evaluate(() => {
+        const host = document.querySelector("#shadow-ai-host");
+        const control = host?.shadowRoot?.querySelector("#shadow-ai-control");
+        return {
+          href: location.href,
+          readyState: document.readyState,
+          hostConnected: Boolean(host && host.isConnected),
+          controlExists: Boolean(control),
+          hiddenAttribute: control && control.getAttribute("data-hide-gemini-google-workspace"),
+          computedDisplay: control && getComputedStyle(control).display,
+          rootStyles: host?.shadowRoot?.querySelectorAll("style").length || 0
+        };
+      }).catch((evaluateError) => ({ evaluationError: String(evaluateError) }));
+      console.log("[browser-test] shadow-rehide-diagnostic=" + JSON.stringify({
+        state,
+        navigationsAfterLoad: gmailNavigationsAfterLoad,
+        urlBeforeToggles: gmailUrlBeforeLiveToggles
+      }));
+      throw error;
+    }
     assert.equal(await gmail.locator("#ai-added-while-visible").isVisible(), false);
     assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), false);
 
