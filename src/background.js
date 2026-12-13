@@ -48,6 +48,36 @@
     });
   }
 
+  function matchesSupportedUrl(value, manifest) {
+    let url;
+    try {
+      url = new URL(value);
+    } catch {
+      return false;
+    }
+    if (url.protocol !== "https:" || !manifest ||
+        !Array.isArray(manifest.content_scripts)) return false;
+
+    return manifest.content_scripts.some((script) =>
+      Array.isArray(script.matches) && script.matches.some((pattern) => {
+        const separator = pattern.indexOf("://");
+        if (separator <= 0) return false;
+        const scheme = pattern.slice(0, separator);
+        const remainder = pattern.slice(separator + 3);
+        const slash = remainder.indexOf("/");
+        if (slash < 0) return false;
+        const host = remainder.slice(0, slash).toLowerCase();
+        const path = remainder.slice(slash);
+        if (scheme !== "https" || host !== url.hostname.toLowerCase()) return false;
+        const expression = Array.from(path, (character) => {
+          if (character === "*") return ".*";
+          return "\\.^$+?()[]{}|".includes(character) ? "\\" + character : character;
+        }).join("");
+        return new RegExp("^" + expression + "$").test(url.pathname);
+      })
+    );
+  }
+
   function createReloadFallbackHandler(browserApi) {
     const inFlight = new Map();
 
@@ -56,8 +86,12 @@
 
       const tabId = sender && sender.tab && sender.tab.id;
       const pageUrl = sender && sender.tab && sender.tab.url;
+      const manifest = browserApi && browserApi.runtime &&
+        typeof browserApi.runtime.getManifest === "function"
+        ? browserApi.runtime.getManifest()
+        : null;
       if (!Number.isInteger(tabId) || typeof pageUrl !== "string" ||
-          !pageUrl.startsWith("https://")) {
+          !matchesSupportedUrl(pageUrl, manifest)) {
         return { reloaded: false, reason: "unsupported-sender" };
       }
 
@@ -118,7 +152,7 @@
     return handle;
   }
 
-  const api = Object.freeze({ createReloadFallbackHandler, installReloadFallbackListener });
+  const api = Object.freeze({ matchesSupportedUrl, createReloadFallbackHandler, installReloadFallbackListener });
   root.AIFeatureHiderReloadFallback = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
