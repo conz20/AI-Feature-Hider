@@ -2,7 +2,7 @@
 
 > **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The 1.4.2 Gemini-sparkle/red-slash toolbar icon passed all seven jobs in post-merge run #801. The 1.4.3 live-runtime update passed all seven jobs, including the six-browser matrix, in PR #38 run #813. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-**Status:** 1.4.2 introduced the multicolour Gemini sparkle with a separate red diagonal slash. Version 1.4.3 adds earlier page startup, live hide/show updates, Shadow DOM styling and live rescanning of existing components. Its PR validation run #813 passed all seven jobs. The post-merge package is pending; the Chrome Web Store listing has not been submitted or approved. The owner must confirm written permission covers this exact mark, overlay, toolbar use and public distribution. The previous 1.4.0 package is validated; the Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
+**Status:** Version 1.6.0 is prepared in [PR #42](https://github.com/conz20/AI-Feature-Hider/pull/42). Validation run [#49178744022](https://github.com/conz20/AI-Feature-Hider/actions/runs/49178744022) passed all seven jobs: 170 automated tests (168 passed, 0 failed, 2 skipped) and Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX compatibility checks. The verified package is artifact [#16702394986](https://github.com/conz20/AI-Feature-Hider/actions/runs/49178744022/artifacts/16702394986); its inner ZIP is `ai-feature-hider-1.6.0.zip` with SHA-256 `dadf4d07ee77471167ca09d2fed8d37cbf4c9817b9fe952c36bed7965f02bc34`. The Chrome Web Store listing remains a draft and has not been submitted or approved. The owner must confirm written permission covers this exact mark, overlay, toolbar use and public distribution. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
 
 ## Previous verified main-branch release files — run #781, 13 December 2026
 
@@ -31,7 +31,7 @@ The optional Google Search mode can also use Google's native Web results filter 
 
 **Detailed description:**
 
-AI Feature Hider is an independent browser extension for use with Google Workspace™ and other supported Google services. It is not affiliated with, endorsed by or sponsored by Google LLC.
+AI Feature Hider is an independent browser extension for use with Google Workspace™ and other supported Google services. It is not affiliated with, endorsed by or sponsored by Google LLC. Every built-in product, category and individual-feature control is included free; there is no paid tier, subscription, trial, account, activation key or payment.
 
 AI Feature Hider helps you hide visible AI buttons, side panels, prompts and clearly labelled AI sections across supported services.
 
