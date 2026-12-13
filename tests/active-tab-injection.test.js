@@ -65,6 +65,7 @@ test("injects the content script and hiding CSS into an already-open supported t
   assert.deepEqual(calls[3].details.files, [
     "src/storage.js",
     "src/gemini-matcher.js",
+    "src/search-mode.js",
     "src/content.js"
   ]);
 });

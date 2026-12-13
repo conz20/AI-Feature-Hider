@@ -140,3 +140,22 @@ Automated tests exercise representative HTML and accessibility patterns, but the
 - Select **Resume hiding**. The exact saved choices should be reapplied to already-open supported tabs without requiring a page reload.
 - Press `Alt+Shift+H` to toggle pause/resume. The browser's extension-shortcut settings can be used to change the suggested shortcut.
 - Confirm the shortcut uses sync storage when available and local extension storage otherwise; no network request, account, activation or paid feature is involved.
+
+
+## Google Search Web results mode
+
+- Confirm a new installation uses **Normal Google Search**.
+- Select **Web results only** in either settings view, open a supported Google Search page and submit a new query using Google's search form.
+- Confirm the submitted GET form contains exactly one hidden `udm=14` field and that the existing query field and its value are unchanged.
+- Confirm normal links, external forms, POST forms, non-Search Google pages and already-cancelled submissions are not modified.
+- Select **Pause hiding** and confirm the Web filter is temporarily inactive. Resume and confirm the saved Search mode works again.
+- Change back to **Normal Google Search** and confirm no Web-filter field is added.
+- Search terms are not read or saved by this feature. A normal Search request is still submitted to Google by the browser.
+
+
+## Gmail editing bar and Gemini offer coverage
+
+- Confirm **Describe your change** is hidden when the Gmail Compose feature is enabled.
+- Turn off only the Compose feature and confirm the bar becomes visible even when other AI features remain hidden.
+- Confirm ordinary Gmail buttons labelled **Change** remain visible.
+- Confirm Gemini Advanced, Gemini Pro, Gemini trial and Google One AI Premium promotion labels are hidden by the other-AI switch and return when that switch is disabled.

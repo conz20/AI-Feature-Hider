@@ -69,7 +69,12 @@
     /\bGet\s+more\s+with\s+(?:Google\s+Workspace|Google\s+AI)\b/i,
     /\b(?:Google\s+Workspace|Google\s+AI)\s+(?:upgrade\s+)?(?:offers?|promotions?|promos?)\b/i,
     /\bUpgrade\s+(?:to|your)\s+(?:Google\s+Workspace|Google\s+AI|Gemini)\b/i,
-    /\bTry\s+(?:Google\s+Workspace|Google\s+AI)\s+(?:features?|plans?)\b/i
+    /\bTry\s+(?:Google\s+Workspace|Google\s+AI)\s+(?:features?|plans?)\b/i,
+    /\b(?:Try|Get|Explore)\s+(?:Google\s+)?Gemini\s+(?:Advanced|Pro|Ultra|Business|Enterprise)\b/i,
+    /\bGemini\s+(?:Advanced|Pro|Ultra|Business|Enterprise)\s+(?:trial|plans?|offers?|promotions?|promos?|upgrades?)\b/i,
+    /\bStart\s+(?:a\s+)?(?:free\s+)?Gemini\s+trial\b/i,
+    /\bGet\s+more\s+with\s+Gemini\b/i,
+    /\bGoogle\s+One\s+AI\s+Premium\b/i
   ]);
 
   const SEARCH_PATTERNS = Object.freeze([
@@ -91,7 +96,7 @@
     /\bAutomate\b/i, /\bWorkspace\s+Studio\b/i, /^\s*Studio\s*$/i,
     /\bGmail\s+Live\b/i, /\bTalk\s+to\s+(?:Gmail|your\s+inbox)\b/i,
     /\bVoice\s+in\s+Gmail\b/i,
-    /\bHelp\s+me\s+schedule\b/i, ...PROMOTION_PATTERNS
+    /\bHelp\s+me\s+schedule\b/i, /\bDescribe\s+your\s+change\b/i, ...PROMOTION_PATTERNS
   ]);
   const DRIVE_PATTERNS = Object.freeze([
     /\bSummari[sz](?:e|ing|ed)?\s+(?:this\s+)?(?:file|folder|document|drive)\b/i,
@@ -413,7 +418,7 @@
       if (/Help\s+me\s+schedule/i.test(text)) return "gmailSchedule";
       if (matchesAny(text, GMAIL_INBOX_PATTERNS) || /AI\s+Overview|email\s+summary|conversation\s+summary|search\s+summary|suggested\s+repl|suggest\s+a\s+reply/i.test(text)) return "gmailInbox";
       if (/Gmail\s+Live|Talk\s+to\s+(?:Gmail|your\s+inbox)|Voice\s+in\s+Gmail/i.test(text)) return "gmailVoice";
-      if (/Help\s+me\s+write|Proofread|Suggested\s+repl|Suggest\s+a\s+reply/i.test(text)) return "compose";
+      if (/Help\s+me\s+write|Proofread|Suggested\s+repl|Suggest\s+a\s+reply|Describe\s+your\s+change/i.test(text)) return "compose";
     }
     if (service === "drive") {
       if (/Audio\s+Overview|Create\s+audio\s+overview/i.test(text)) return "driveAudio";

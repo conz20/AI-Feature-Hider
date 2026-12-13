@@ -33,7 +33,12 @@ test("loads the extension in the selected Chromium-based browser and verifies li
   let context;
 
   try {
+    const diagnostic = (message) => {
+      process.stderr.write("[browser-test] " + browserLabel + ": " + message + "\n");
+    };
+    diagnostic("launching persistent browser context; executable=" + (executablePath || "Playwright Chromium"));
     context = await chromium.launchPersistentContext(userDataDir, {
+      timeout: 30000,
       ...(executablePath ? { executablePath } : { channel: "chromium" }),
       headless: process.env.BROWSER_HEADLESS !== "0",
       ignoreDefaultArgs: ["--disable-extensions"],
@@ -46,26 +51,32 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         "--load-extension=" + extensionPath
       ]
     });
+    diagnostic("browser context launched");
     const browser = context.browser();
-    console.log("[browser-test] " + browserLabel + " " + (browser ? browser.version() : "version unavailable"));
+    diagnostic("browser version " + (browser ? browser.version() : "version unavailable"));
 
     const extensionId = extensionIdFromUnpackedPath(extensionPath);
     console.log("[browser-test] extension-id=" + extensionId + " path=" + extensionPath);
+    diagnostic("creating popup test page");
     const popup = await context.newPage();
     assert.ok(popup, "The browser did not provide an extension test tab.");
-    console.log("[browser-test] opening-popup url=" + popup.url());
+    diagnostic("popup test page created; current URL=" + popup.url());
     if (!popup.url().endsWith("/popup.html")) {
+      diagnostic("opening extension popup page");
       await popup.goto("chrome-extension://" + extensionId + "/popup.html", { waitUntil: "domcontentloaded", timeout: 15000 });
     }
-    console.log("[browser-test] popup-loaded url=" + popup.url());
+    diagnostic("popup page loaded; URL=" + popup.url());
     try {
+      diagnostic("waiting for static popup master control");
       await popup.locator("#master").waitFor({ state: "attached", timeout: 15000 });
+      diagnostic("master control attached");
     } catch (error) {
       const state = await popup.locator("body").innerText().catch(() => "no readable popup body");
       throw new Error("Extension popup did not load. url=" + popup.url() + " body=" + state, { cause: error });
     }
     console.log("[browser-test] popup-ready");
     // Wait for asynchronous settings rendering before measuring the popup's scroll area.
+    diagnostic("waiting for stored settings and category/product/feature switches");
     await popup.waitForFunction(() => {
       const scroll = document.querySelector(".settings-scroll");
       return document.querySelectorAll("#services input[id^=service-]").length === 48 &&
@@ -73,6 +84,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         document.querySelectorAll("#services input[id^=category-hide-all-]").length === 13 &&
         scroll && scroll.scrollHeight > scroll.clientHeight;
     }, null, { timeout: 15000 });
+    diagnostic("popup rendered all switches and scroll layout");
     const popupLayout = await popup.evaluate(() => {
       const scroll = document.querySelector(".settings-scroll");
       return {
@@ -92,10 +104,12 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.ok(popupDescriptions.length > 0, "Service and feature descriptions should remain available in the page markup.");
     assert.ok(popupDescriptions.every((display) => display === "none"), "The compact toolbar popup must hide description blocks instead of expanding each row.");
 
+    diagnostic("waiting for local service icons to finish loading");
     await popup.waitForFunction(() => {
       const images = [...document.querySelectorAll("#services img.service-icon")];
       return images.length === 49 && images.every((image) => image.complete && image.naturalWidth > 0);
-    }, { timeout: 15000 });
+    }, null, { timeout: 15000 });
+    diagnostic("all local service icons loaded");
     const serviceIconState = await popup.locator("#services img.service-icon").evaluateAll((images) => ({
       total: images.length,
       allDecorative: images.every((image) => image.getAttribute("aria-hidden") === "true" && image.alt === ""),
@@ -200,6 +214,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       contentType: "text/html",
       body: "<!doctype html><html lang=\"en\"><head><title>Local Gmail fixture</title></head><body>" +
         "<button id=\"help-me-write\" aria-label=\"Help me write\">Help me write</button>" +
+        "<button id=\"describe-change\" aria-label=\"Describe your change\">Describe your change</button>" +
         "<button id=\"icon-ai\" title=\"Ask Gemini\"></button>" +
         "<button id=\"ordinary-tooltip\" title=\"Gemini\">Save</button>" +
         "<span id=\"ai-feature-name\">AI-powered helper</span>" +
@@ -216,13 +231,17 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     console.log("[browser-test] opening-gmail-fixture");
     await gmail.goto("https://mail.google.com/", { waitUntil: "domcontentloaded", timeout: 15000 });
     const aiControl = gmail.locator("#help-me-write");
+    const describeChangeControl = gmail.locator("#describe-change");
     const normalControl = gmail.locator("#normal-reply");
 
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
-      return control && control.getAttribute("data-hide-gemini-google-workspace") === "true";
+      const describeChange = document.querySelector("#describe-change");
+      return control?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
+        describeChange?.getAttribute("data-hide-gemini-google-workspace") === "true";
     });
     assert.equal(await aiControl.isVisible(), false);
+    assert.equal(await describeChangeControl.isVisible(), false);
     assert.equal(await normalControl.isVisible(), true);
 
     // A toolbar setting must affect the already-open tab without navigating it.
@@ -280,7 +299,9 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     }));
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
-      return control && !control.hasAttribute("data-hide-gemini-google-workspace");
+      const describeChange = document.querySelector("#describe-change");
+      return control && !control.hasAttribute("data-hide-gemini-google-workspace") &&
+        describeChange && !describeChange.hasAttribute("data-hide-gemini-google-workspace");
     });
     await gmail.evaluate(() => {
       const control = document.createElement("button");
@@ -294,12 +315,15 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       return control && !control.hasAttribute("data-hide-gemini-google-workspace");
     });
     assert.equal(await gmail.locator("#ai-added-while-visible").isVisible(), true);
+    assert.equal(await describeChangeControl.isVisible(), true, "Compose must restore Gmail's Describe your change bar.");
 
     await popup.locator("#feature-compose").check();
     assert.equal(await popup.locator("#feature-compose").isChecked(), true);
     await gmail.waitForFunction(() => {
       const lightDomControl = document.querySelector("#ai-added-while-visible");
-      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      const describeChange = document.querySelector("#describe-change");
+      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
+        describeChange?.getAttribute("data-hide-gemini-google-workspace") === "true";
     }, null, { timeout: 10000 });
     await gmail.waitForFunction(() => {
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
@@ -312,12 +336,15 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await popup.locator("#feature-compose").isChecked(), false);
     await gmail.waitForFunction(() => {
       const lightDomControl = document.querySelector("#ai-added-while-visible");
+      const describeChange = document.querySelector("#describe-change");
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
       return lightDomControl && !lightDomControl.hasAttribute("data-hide-gemini-google-workspace") &&
+        describeChange && !describeChange.hasAttribute("data-hide-gemini-google-workspace") &&
         shadowControl && !shadowControl.hasAttribute("data-hide-gemini-google-workspace");
     });
     assert.equal(await gmail.locator("#ai-added-while-visible").isVisible(), true);
     assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), true);
+    assert.equal(await describeChangeControl.isVisible(), true);
     assert.equal(gmail.url(), gmailUrlBeforeLiveToggles, "Changing AI visibility must not navigate or reload the page.");
     assert.equal(gmailNavigationsAfterLoad, 0, "Live toggles must not trigger a page navigation.");
 
@@ -325,7 +352,9 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await popup.locator("#feature-compose").isChecked(), true);
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#ai-added-while-visible");
-      return control?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      const describeChange = document.querySelector("#describe-change");
+      return control?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
+        describeChange?.getAttribute("data-hide-gemini-google-workspace") === "true";
     }, null, { timeout: 10000 });
     await gmail.waitForFunction(() => {
       const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");

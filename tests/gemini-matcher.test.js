@@ -52,6 +52,35 @@ test("hides Gmail summaries, writing tools, replies, AI Inbox, Studio, Automate 
   assert.equal(matcher.shouldHideElement(makeElement({ role: "region", textContent: "Get more with Google Workspace\nExplore additional plans." }), gmail), true);
 });
 
+test("hides Gmail's Describe your change bar and Gemini upgrade offers with individual controls", () => {
+  const gmail = on("mail.google.com");
+  for (const label of [
+    "Describe your change",
+    "Try Gemini Advanced",
+    "Get Gemini Pro",
+    "Get more with Gemini",
+    "Start a Gemini trial",
+    "Google One AI Premium"
+  ]) {
+    assert.equal(button(label, gmail), true, label);
+  }
+
+  const describeChange = makeElement({ tagName: "BUTTON", textContent: "Describe your change" });
+  assert.equal(matcher.shouldHideElement(describeChange, gmail, {
+    features: { compose: false, otherAI: true }
+  }), false, "The Gmail Compose switch must control the Describe your change bar.");
+  assert.equal(matcher.shouldHideElement(describeChange, gmail, {
+    features: { compose: true, otherAI: false }
+  }), true);
+
+  const paidOffer = makeElement({ tagName: "BUTTON", textContent: "Try Gemini Advanced" });
+  assert.equal(matcher.shouldHideElement(paidOffer, gmail, {
+    features: { compose: true, otherAI: false }
+  }), false, "Gemini upgrade offers must follow the other AI controls switch.");
+  assert.equal(button("Change", gmail), false, "Normal Gmail change actions must stay available.");
+  assert.equal(button("Describe your change", on("example.com")), false);
+});
+
 test("hides Drive AI summaries, catch-up, audio overviews, AI search and upgrade offers", () => {
   const drive = on("drive.google.com");
   for (const label of ["Summarize this file", "File summary", "Catch up", "Catch-up suggestions", "Audio overview", "Create audio overview", "AI search", "Search with AI", "Get more with Google Workspace", "Google Workspace promotion"]) {

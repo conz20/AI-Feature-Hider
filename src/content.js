@@ -91,7 +91,16 @@
     "[data-label]"
   ].join(",");
 
-  let settings = { globalGemini: true, services: {} };
+  let settings = { globalGemini: true, services: {}, searchMode: "normal" };
+  if (globalThis.AIFeatureHiderSearchMode) {
+    globalThis.AIFeatureHiderSearchMode.installSearchModeListener(
+      document,
+      () => settings,
+      getPageContext,
+      () => globalThis.location ? globalThis.location.origin + globalThis.location.pathname : "",
+      matcher
+    );
+  }
   let observer = null;
   const observedShadowRoots = new Set();
   const pendingScanRoots = new Set();
@@ -452,6 +461,7 @@
       settings = globalThis.HideGeminiStorage.mergeSettings(stored && stored.hideGeminiSettings, {
         globalGemini: true,
         services: {},
+        searchMode: "normal",
         features: { searchTryOn: true }
       });
       settingsReady = true;
@@ -465,6 +475,7 @@
       settings = globalThis.HideGeminiStorage.mergeSettings(changes.hideGeminiSettings.newValue, {
         globalGemini: true,
         services: {},
+        searchMode: "normal",
         features: { searchTryOn: true }
       });
       updatePageVisibility();

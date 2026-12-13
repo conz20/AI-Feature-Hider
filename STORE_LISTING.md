@@ -2,7 +2,7 @@
 
 > **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The 1.4.2 Gemini-sparkle/red-slash toolbar icon passed all seven jobs in post-merge run #801. The 1.4.3 live-runtime update passed all seven jobs, including the six-browser matrix, in PR #38 run #813. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
-**Status:** 1.4.2 introduced the multicolour Gemini sparkle with a separate red diagonal slash. Version 1.4.3 adds earlier page startup, live hide/show updates, Shadow DOM styling and live rescanning of existing components. Its PR validation run #813 passed all seven jobs. The post-merge package is pending; the Chrome Web Store listing has not been submitted or approved. The owner must confirm written permission covers this exact mark, overlay, toolbar use and public distribution. The previous 1.4.0 package is validated; the Chrome Web Store listing has not been submitted or approved. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
+**Status:** Version 1.6.0 is prepared in [PR #42](https://github.com/conz20/AI-Feature-Hider/pull/42). Validation run [#49178744022](https://github.com/conz20/AI-Feature-Hider/actions/runs/49178744022) passed all seven jobs: 170 automated tests (168 passed, 0 failed, 2 skipped) and Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX compatibility checks. The verified package is artifact [#16702394986](https://github.com/conz20/AI-Feature-Hider/actions/runs/49178744022/artifacts/16702394986); its inner ZIP is `ai-feature-hider-1.6.0.zip` with SHA-256 `dadf4d07ee77471167ca09d2fed8d37cbf4c9817b9fe952c36bed7965f02bc34`. The Chrome Web Store listing remains a draft and has not been submitted or approved. The owner must confirm written permission covers this exact mark, overlay, toolbar use and public distribution. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
 
 ## Previous verified main-branch release files — run #781, 13 December 2026
 
@@ -19,6 +19,8 @@
 
 **Short description:** Hide Gemini™ buttons, side panels and other visible AI controls across supported Google services.
 
+The optional Google Search mode can also use Google's native Web results filter for new searches submitted from the Google Search box. Normal Search remains the default. Google's Web filter may omit images, videos, shopping and other rich results.
+
 **Category:** Productivity
 
 **Language:** English
@@ -29,9 +31,11 @@
 
 **Detailed description:**
 
-AI Feature Hider is an independent browser extension for use with Google Workspace™ and other supported Google services. It is not affiliated with, endorsed by or sponsored by Google LLC.
+AI Feature Hider is an independent browser extension for use with Google Workspace™ and other supported Google services. It is not affiliated with, endorsed by or sponsored by Google LLC. Every built-in product, category and individual-feature control is included free; there is no paid tier, subscription, trial, account, activation key or payment.
 
 AI Feature Hider helps you hide visible AI buttons, side panels, prompts and clearly labelled AI sections across supported services.
+
+Gmail coverage includes its **Describe your change** editing bar and Gemini upgrade offers; the existing Compose and other-AI switches control these independently.
 
 Use the compact 360×600-pixel toolbar popup for quick changes or open the full settings page for all controls. Both settings views use a single vertical list with clear separators and compact service rows. The popup has its own scrollbar and hides longer service descriptions, which remain available in the full settings page. All individual-options dropdowns start expanded by default, so you can see the switches directly underneath each product. Each dropdown can still be collapsed to shorten the list. Feature names and explanations are displayed on separate lines in the full settings page; the compact toolbar popup hides the longer explanations. Hide all supported AI features, switch off hiding for a whole Google service, or control individual features separately. **On means hide. Off means show.** Changes apply to supported pages that are already open, including controls added after a page loads.
 
@@ -52,7 +56,7 @@ Hide recognisable AI controls and selected AI panels on supported websites, so p
 - **scripting:** injects the extension's own bundled CSS and content-script files into that current tab only when they are not already running. The popup helper first checks the current HTTPS URL against the same supported host and route patterns listed in `manifest.json`; it does not inject into unrelated websites.
 - **Website access / content-script match patterns:** the regular content script runs only on the exact HTTPS Google-owned hosts and routes listed in manifest.json, plus the official Google Flow Music hosts `flowmusic.app` and `www.flowmusic.app`. The current page hostname and path are checked locally so the extension applies only the matching rules for supported Google services and Search routes.
 
-The extension has no background service worker, does not load remote code and does not make network requests from its own source.
+A local Manifest V3 background service worker handles the guarded reload-recovery task and the keyboard shortcut that pauses/resumes hiding. It toggles only the local `paused` preference and never transfers preferences or page content. The extension does not load remote code or make network requests of its own.
 
 ## Privacy policy URL
 

@@ -94,7 +94,7 @@
             }
             browserApi.scripting.executeScript({
               target,
-              files: ["src/storage.js", "src/gemini-matcher.js", "src/content.js"]
+              files: ["src/storage.js", "src/gemini-matcher.js", "src/search-mode.js", "src/content.js"]
             }, () => {
               finish(!browserApi.runtime.lastError, false);
             });

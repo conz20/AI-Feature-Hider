@@ -17,7 +17,7 @@ const GROUPS = [
     ["shoppingTryOn", "AI virtual try-on", "Hide AI-generated clothing try-on in Google Shopping."]
   ]],
   ["Gmail", [
-    ["compose", "Help me write and AI replies", "Hide writing, proofreading, suggested replies and AI editing."],
+    ["compose", "Help me write and AI replies", "Hide writing, proofreading, suggested replies, AI editing and the Describe your change bar."],
     ["gmailInbox", "AI Inbox and summaries", "Hide AI Inbox, Suggested to-dos, Topics to catch up on, Bundled for you, priority tasks and email summaries."],
     ["gmailVoice", "Gmail Live and voice AI", "Hide voice conversations with Gmail and AI voice controls."],
     ["gmailSchedule", "Help me schedule in Gmail", "Hide AI meeting-time suggestions inside Gmail."]
@@ -359,13 +359,14 @@ function makeServiceIcon(id) {
 }
 
 const serviceIds = SERVICE_LIST.map(([id]) => id);
-const defaults = () => ({ paused: false, features: Object.fromEntries(featureIds.map((id) => [id, true])), services: Object.fromEntries(serviceIds.map((id) => [id, true])) });
+const defaults = () => ({ paused: false, searchMode: "normal", features: Object.fromEntries(featureIds.map((id) => [id, true])), services: Object.fromEntries(serviceIds.map((id) => [id, true])) });
 const master = document.getElementById("master");
 const serviceList = document.getElementById("services");
 const status = document.getElementById("status");
 const openOptionsButton = document.getElementById("open-options");
 const pauseToggle = document.getElementById("pause-toggle");
 const pauseStatus = document.getElementById("pause-status");
+const searchModeSelect = document.getElementById("search-mode");
 
 // A Google tab may have been open before the extension was installed or reloaded.
 // Opening the toolbar popup grants temporary access to that tab; initialise only
@@ -379,6 +380,12 @@ if (openOptionsButton && chrome.runtime && typeof chrome.runtime.openOptionsPage
 if (pauseToggle) {
   pauseToggle.addEventListener("click", () => {
     settings.paused = settings.paused !== true;
+    save();
+  });
+}
+if (searchModeSelect) {
+  searchModeSelect.addEventListener("change", () => {
+    settings.searchMode = searchModeSelect.value === "web" ? "web" : "normal";
     save();
   });
 }
@@ -442,6 +449,7 @@ function syncControlsFromSettings() {
   master.checked = allHidden();
   master.indeterminate = globalPartiallyHidden();
   const paused = settings.paused === true;
+  if (searchModeSelect) searchModeSelect.value = settings.searchMode === "web" ? "web" : "normal";
   if (pauseToggle) {
     pauseToggle.textContent = paused ? "Resume hiding" : "Pause hiding";
     pauseToggle.setAttribute("aria-pressed", String(paused));
