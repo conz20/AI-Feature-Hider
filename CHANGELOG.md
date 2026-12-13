@@ -1,11 +1,19 @@
+## 1.4.3 - Live AI hiding without page reloads (PR #38 validation passed in run #813)
+
+- Start the content script at `document_start` and apply a conservative first hide pass synchronously before waiting for saved preferences, reducing the initial flash of AI controls.
+- Continue to apply saved popup/settings changes in the already-open page through the storage change listener; no page reload is used for normal on/off changes.
+- Observe open Shadow DOM as well as the light DOM so clearly labelled controls added by component-based interfaces are detected, hidden and restored.
+- Resolve `aria-labelledby` and `aria-describedby` references within the control's own document or shadow root.
+- Add browser coverage for switching a feature off and on in place, newly inserted controls, open-shadow controls and zero page navigations during toggles.
+
 # Changelog
 
-## 1.4.2 - Gemini sparkle with red slash (under validation)
+## 1.4.2 - Gemini sparkle with red slash
 
 - Replaced the superseded custom crossed-spark toolbar draft with the recognisable four-point multicolour Gemini sparkle and a separate red diagonal slash overlay on a white background.
 - Added editable SVG source and regenerated the 16, 32, 48 and 128 pixel toolbar PNGs.
 - Updated the manifest, package metadata and regression test to version 1.4.2.
-- No service switches, individual feature switches, saved settings, permissions, website matching or hiding behaviour changed. The 1.4.0 package remains the last fully validated release until the new package passes CI.
+- No service switches, individual feature switches, saved settings, permissions, website matching or hiding behaviour changed. Post-merge run #801 passed all seven validation jobs. Written approval for the altered Gemini mark and public distribution remains an owner release gate.
 - The owner must confirm that written approval covers the Gemini mark and the additional slash overlay in a publicly distributed browser extension.
 
 

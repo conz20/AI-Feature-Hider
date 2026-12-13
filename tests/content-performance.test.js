@@ -17,12 +17,14 @@ test("resolves changed label IDs with one targeted, deduplicated selector instea
   assert.match(labelledCandidateLookup, /CSS\.escape\(id\)/);
   assert.match(labelledCandidateLookup, /\[aria-labelledby~=\$\{escapedId\}\]/);
   assert.match(labelledCandidateLookup, /\[aria-describedby~=\$\{escapedId\}\]/);
-  assert.match(labelledCandidateLookup, /document\.querySelectorAll\(selectors\.join\(", "\)\)/);
-  assert.equal((labelledCandidateLookup.match(/document\.querySelectorAll\(/g) || []).length, 1);
+  assert.match(labelledCandidateLookup, /current\.getRootNode\(\)/);
+  assert.match(labelledCandidateLookup, /scope\.querySelectorAll\(selectors\.join\(", "\)\)/);
+  assert.doesNotMatch(labelledCandidateLookup, /document\.querySelectorAll\(/,
+    "ARIA references must be resolved in the same document or Shadow DOM root.");
   assert.doesNotMatch(labelledCandidateLookup, /document\.querySelectorAll\("\[aria-labelledby\], \[aria-describedby\]"\)/);
 });
 
-const observerStart = contentScript.indexOf("const observer = new MutationObserver((records) => {");
+const observerStart = contentScript.indexOf("observer = new MutationObserver((records) => {");
 const observerEnd = contentScript.indexOf("\n  observer.observe", observerStart);
 assert.ok(observerStart >= 0 && observerEnd > observerStart, "Mutation observer must exist.");
 const observerCallback = contentScript.slice(observerStart, observerEnd);
@@ -42,6 +44,13 @@ test("deduplicates ancestor IDs and resolves matching ARIA references in one loo
   const escapedIds = [];
   const labelledCandidate = { kind: "labelled" };
   const describedCandidate = { kind: "described" };
+  const scopeRoot = {
+    querySelectorAll(selector) {
+      queryCount += 1;
+      receivedSelector = selector;
+      return [labelledCandidate, describedCandidate];
+    }
+  };
   const sandbox = {
     Node: { ELEMENT_NODE: 1 },
     CSS: {
@@ -52,10 +61,8 @@ test("deduplicates ancestor IDs and resolves matching ARIA references in one loo
       }
     },
     document: {
-      querySelectorAll(selector) {
-        queryCount += 1;
-        receivedSelector = selector;
-        return [labelledCandidate, describedCandidate];
+      querySelectorAll() {
+        assert.fail("Shadow-root label lookup must not escape into the whole document.");
       }
     }
   };
@@ -64,7 +71,7 @@ test("deduplicates ancestor IDs and resolves matching ARIA references in one loo
     sandbox
   );
   const parent = { id: "outer:wrapper", parentElement: null };
-  const label = { nodeType: 1, id: "target-label", parentElement: parent };
+  const label = { nodeType: 1, id: "target-label", parentElement: parent, getRootNode: () => scopeRoot };
   const roots = new Set();
 
   addLabelledCandidates(label, roots);
@@ -77,4 +84,25 @@ test("deduplicates ancestor IDs and resolves matching ARIA references in one loo
   assert.equal(queryCount, 1);
   assert.equal(receivedSelector, expectedSelector);
   assert.deepEqual(Array.from(roots), [labelledCandidate, describedCandidate]);
+});
+
+
+test("starts hiding at document_start and scans synchronously before reading saved settings", () => {
+  const manifest = JSON.parse(readFileSync(join(__dirname, "..", "manifest.json"), "utf8"));
+  const contentScriptEntry = manifest.content_scripts.find((entry) =>
+    Array.isArray(entry.js) && entry.js.includes("src/content.js")
+  );
+  assert.ok(contentScriptEntry, "The content script must be declared in the extension manifest.");
+  assert.equal(contentScriptEntry.run_at, "document_start");
+
+  const immediateBootstrap = contentScript.lastIndexOf("  updatePageVisibility();");
+  const settingsLoadCall = contentScript.indexOf("  loadSettings();", immediateBootstrap);
+  const immediateScan = contentScript.slice(immediateBootstrap, settingsLoadCall);
+  const loadSettingsDefinition = contentScript.indexOf("  function loadSettings()");
+  assert.ok(immediateBootstrap >= 0 && settingsLoadCall > immediateBootstrap,
+    "The content script must synchronously initialise before invoking the saved-settings read.");
+  assert.ok(immediateScan.includes("scan(document.documentElement)"),
+    "The page must be scanned immediately with safe hide-by-default settings.");
+  assert.ok(loadSettingsDefinition >= 0 && loadSettingsDefinition < immediateBootstrap,
+    "The async settings reader must be defined before the synchronous bootstrap invokes it.");
 });

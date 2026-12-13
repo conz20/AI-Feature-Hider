@@ -3,8 +3,30 @@
 
   if (globalThis.__AI_FEATURE_HIDER_CONTENT_SCRIPT_STARTED) return;
 
+  if (!document.documentElement) {
+    let rootReady = false;
+    let waitForDocumentElement;
+    const startWhenReady = () => {
+      if (rootReady || !document.documentElement) return;
+      rootReady = true;
+      if (waitForDocumentElement) waitForDocumentElement.disconnect();
+      document.removeEventListener("readystatechange", startWhenReady);
+      document.removeEventListener("DOMContentLoaded", startWhenReady);
+      startHideGeminiContentScript();
+    };
+
+    waitForDocumentElement = new MutationObserver(startWhenReady);
+    waitForDocumentElement.observe(document, { childList: true, subtree: true });
+    // Some browser engines do not report the parser-created documentElement
+    // consistently to a document observer. These events are a safe last-resort
+    // startup trigger; the normal path still starts on the first DOM mutation.
+    document.addEventListener("readystatechange", startWhenReady);
+    document.addEventListener("DOMContentLoaded", startWhenReady, { once: true });
+    return;
+  }
+
   const matcher = globalThis.HideGeminiMatcher;
-  if (!matcher || !document.documentElement) return;
+  if (!matcher) return;
   globalThis.__AI_FEATURE_HIDER_CONTENT_SCRIPT_STARTED = true;
 
   const storageSelection = globalThis.HideGeminiStorage
@@ -70,6 +92,15 @@
   ].join(",");
 
   let settings = { globalGemini: true, services: {} };
+  let observer = null;
+  const observedShadowRoots = new WeakSet();
+  const OBSERVER_OPTIONS = {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: OBSERVED_ATTRIBUTES,
+    characterData: true
+  };
 
   function updatePageVisibility() {
     const shouldHidePage = typeof matcher.shouldHidePage === "function" &&
@@ -92,7 +123,8 @@
   }
 
   function updateHeadingPanelContainers(root) {
-    if (!root || root.nodeType !== Node.ELEMENT_NODE) return;
+    if (!root || (root.nodeType !== Node.ELEMENT_NODE &&
+        root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return;
     const headingSelector = "h1, h2, h3, h4, [role='heading']";
     const headings = [];
     if (typeof root.matches === "function" && root.matches(headingSelector)) headings.push(root);
@@ -115,11 +147,70 @@
     }
   }
 
+  let sharedShadowHideStylesheet = null;
+
+  function installShadowRootStyles(shadowRoot) {
+    const selector = '[data-hide-gemini-google-workspace="true"]';
+    const rule = selector + "{display:none !important;visibility:hidden !important;}";
+
+    // Prefer a constructed stylesheet: unlike a page-created <style> element,
+    // it is not dependent on the host page allowing inline style elements.
+    if (typeof CSSStyleSheet === "function" && "adoptedStyleSheets" in shadowRoot) {
+      try {
+        if (!sharedShadowHideStylesheet) {
+          sharedShadowHideStylesheet = new CSSStyleSheet();
+          sharedShadowHideStylesheet.replaceSync(rule);
+        }
+        if (!shadowRoot.adoptedStyleSheets.includes(sharedShadowHideStylesheet)) {
+          shadowRoot.adoptedStyleSheets = [
+            ...shadowRoot.adoptedStyleSheets,
+            sharedShadowHideStylesheet
+          ];
+        }
+        return;
+      } catch {
+        // Older or restricted browser engines use the local style-element fallback.
+      }
+    }
+
+    if (shadowRoot.querySelector("style[data-ai-feature-hider-shadow-styles]")) return;
+    const style = document.createElement("style");
+    style.setAttribute("data-ai-feature-hider-shadow-styles", "true");
+    style.textContent = rule;
+    shadowRoot.prepend(style);
+  }
+
+  function observeOpenShadowRoots(root) {
+    if (!observer || !root || typeof root.querySelectorAll !== "function") return;
+
+    const elements = [];
+    if (root.nodeType === Node.ELEMENT_NODE) elements.push(root);
+    root.querySelectorAll("*").forEach((element) => elements.push(element));
+
+    for (const element of elements) {
+      const shadowRoot = element.shadowRoot;
+      if (!shadowRoot) continue;
+
+      if (!observedShadowRoots.has(shadowRoot)) {
+        observedShadowRoots.add(shadowRoot);
+        observer.observe(shadowRoot, OBSERVER_OPTIONS);
+        installShadowRootStyles(shadowRoot);
+      }
+
+      // Previously observed roots must still be rescanned when settings change.
+      // Otherwise a control hidden once could remain hidden after its switch is off.
+      scan(shadowRoot);
+    }
+  }
+
   function scan(root) {
-    if (!root || root.nodeType !== Node.ELEMENT_NODE) return;
-    updateElement(root);
+    if (!root || (root.nodeType !== Node.ELEMENT_NODE &&
+        root.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return;
+    if (root.nodeType === Node.ELEMENT_NODE) updateElement(root);
+    if (typeof root.querySelectorAll !== "function") return;
     root.querySelectorAll(CANDIDATE_SELECTOR).forEach(updateElement);
     updateHeadingPanelContainers(root);
+    observeOpenShadowRoots(root);
   }
 
   function nearestCandidate(element) {
@@ -129,6 +220,9 @@
 
   function addLabelledCandidates(node, roots) {
     let current = node && node.nodeType === Node.ELEMENT_NODE ? node : node && node.parentElement;
+    const scope = current && typeof current.getRootNode === "function"
+      ? current.getRootNode()
+      : document;
     const referencedIds = new Set();
     while (current) {
       if (current.id) referencedIds.add(current.id);
@@ -136,13 +230,15 @@
     }
 
     if (referencedIds.size === 0) return;
+    if (!scope || typeof scope.querySelectorAll !== "function") return;
+
     const selectors = [];
     for (const id of referencedIds) {
       const escapedId = globalThis.CSS.escape(id);
       selectors.push(`[aria-labelledby~=${escapedId}]`);
       selectors.push(`[aria-describedby~=${escapedId}]`);
     }
-    document.querySelectorAll(selectors.join(", ")).forEach((candidate) => roots.add(candidate));
+    scope.querySelectorAll(selectors.join(", ")).forEach((candidate) => roots.add(candidate));
   }
 
   function loadSettings() {
@@ -162,7 +258,6 @@
       scan(document.documentElement);
     });
   }
-  loadSettings();
   if (storageSelection && globalThis.chrome && chrome.storage && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== storageSelection.name || !changes.hideGeminiSettings) return;
@@ -190,7 +285,7 @@
   globalThis.addEventListener("hashchange", refreshForRouteChange);
   globalThis.addEventListener("pageshow", refreshForRouteChange);
 
-  const observer = new MutationObserver((records) => {
+  observer = new MutationObserver((records) => {
     refreshForRouteChange();
     const rootsToScan = new Set();
 
@@ -222,11 +317,11 @@
     rootsToScan.forEach(scan);
   });
 
-  observer.observe(document.documentElement, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: OBSERVED_ATTRIBUTES,
-    characterData: true
-  });
+  observer.observe(document.documentElement, OBSERVER_OPTIONS);
+
+  // Hide labelled AI controls immediately, before the asynchronous storage read.
+  // Saved preferences then restore only the features the user has chosen to show.
+  updatePageVisibility();
+  scan(document.documentElement);
+  loadSettings();
 })();
