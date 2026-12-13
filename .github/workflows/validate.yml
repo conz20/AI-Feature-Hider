@@ -38,11 +38,13 @@ jobs:
           node --check src/storage.js
           node --check src/active-tab.js
           node --check src/gemini-matcher.js
+          node --check src/search-mode.js
           node --check src/content.js
           node --check src/background.js
           node --check popup.js
           node --check tests/storage.test.js
           node --check tests/gemini-matcher.test.js
+          node --check tests/search-mode.test.js
           node --check tests/manifest.test.js
           node --check tests/active-tab-injection.test.js
           node --check tests/browser-extension.test.js

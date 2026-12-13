@@ -311,7 +311,7 @@ test("uses active-tab-only injection permissions plus local storage", () => {
 test("loads the storage adapter and active-tab helper with the automatic reload-recovery worker", () => {
   const popup = readFileSync(join(__dirname, "..", "popup.html"), "utf8");
   const [contentScript] = manifest.content_scripts;
-  assert.deepEqual(contentScript.js, ["src/storage.js", "src/gemini-matcher.js", "src/content.js"]);
+  assert.deepEqual(contentScript.js, ["src/storage.js", "src/gemini-matcher.js", "src/search-mode.js", "src/content.js"]);
   assert.deepEqual(contentScript.css, ["src/hide-gemini.css"]);
   assert.equal(contentScript.run_at, "document_start");
   assert.match(popup, /<script src="src\/storage\.js"><\/script>/);
