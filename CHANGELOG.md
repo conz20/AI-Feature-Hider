@@ -1,3 +1,10 @@
+## 1.4.5 - Category-wide Hide all controls
+
+- Add a Hide all switch to every product-family header, applying the change to every product and AI feature inside that category.
+- Keep product-level Hide all switches and all individual AI feature switches independently available.
+- Show a mixed state on category and product switches when only some of their AI features are hidden, and synchronise all parent controls after any individual change or saved-settings update.
+- Update popup layout, testing guidance and regression coverage for category-wide, product-wide and individual controls.
+
 ## 1.4.4 - Unified live hiding and automatic reload recovery (PR #39)
 
 - Batch MutationObserver work with requestAnimationFrame and deduplicate changed roots, avoiding repeated full-subtree scans for each mutation.
