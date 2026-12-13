@@ -213,6 +213,7 @@
         observer.observe(shadowRoot, OBSERVER_OPTIONS);
         installShadowRootStyles(shadowRoot);
         scan(shadowRoot);
+        verificationRoots.add(shadowRoot);
       }
     }
   }
@@ -283,10 +284,7 @@
           typeof other.contains === "function" && other.contains(root))
       );
       for (const root of minimalRoots) scan(root);
-      scheduleRecoveryVerification([
-        ...minimalRoots,
-        ...Array.from(observedShadowRoots)
-      ]);
+      scheduleRecoveryVerification(minimalRoots);
     });
   }
 
