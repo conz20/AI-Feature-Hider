@@ -15,7 +15,7 @@ rm -rf "$OUTPUT_DIR"
 mkdir -p "$STAGE_DIR/src" "$STAGE_DIR/icons" "$STAGE_DIR/assets/service-icons" "$STAGE_DIR/THIRD_PARTY_NOTICES"
 
 cp "$ROOT_DIR/manifest.json" "$ROOT_DIR/popup.html" "$ROOT_DIR/popup.css" "$ROOT_DIR/popup.js" "$ROOT_DIR/options.html" "$ROOT_DIR/options.css" "$STAGE_DIR/"
-cp "$ROOT_DIR/src/storage.js" "$ROOT_DIR/src/active-tab.js" "$ROOT_DIR/src/gemini-matcher.js" "$ROOT_DIR/src/content.js" "$ROOT_DIR/src/background.js" "$ROOT_DIR/src/hide-gemini.css" "$STAGE_DIR/src/"
+cp "$ROOT_DIR/src/storage.js" "$ROOT_DIR/src/active-tab.js" "$ROOT_DIR/src/gemini-matcher.js" "$ROOT_DIR/src/search-mode.js" "$ROOT_DIR/src/content.js" "$ROOT_DIR/src/background.js" "$ROOT_DIR/src/hide-gemini.css" "$STAGE_DIR/src/"
 # Install the standard SVG and ICO conversion tools on GitHub-hosted release builds.
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
   sudo apt-get update
@@ -44,9 +44,36 @@ find "$STAGE_DIR" -type f -exec touch -t 200001010000 {} +
 unzip -tq "$ARCHIVE"
 unzip -Z1 "$ARCHIVE" > "$ARCHIVE_CONTENTS_FILE"
 
-for required in manifest.json popup.html popup.js options.html options.css src/storage.js src/active-tab.js src/gemini-matcher.js src/content.js src/background.js src/hide-gemini.css icons/icon-16.png icons/icon-32.png icons/icon-48.png icons/icon-128.png; do
+for required in manifest.json popup.html popup.js options.html options.css src/storage.js src/active-tab.js src/gemini-matcher.js src/search-mode.js src/content.js src/background.js src/hide-gemini.css icons/icon-16.png icons/icon-32.png icons/icon-48.png icons/icon-128.png; do
   grep -Fx "$required" "$ARCHIVE_CONTENTS_FILE" >/dev/null || { echo "Package is missing $required" >&2; exit 1; }
 done
+
+
+# Independently verify every manifest-referenced script, stylesheet, page and icon
+# is present in the archive. This prevents a new manifest entry being omitted
+# from the explicit staging copy list.
+node - "$STAGE_DIR/manifest.json" "$ARCHIVE_CONTENTS_FILE" <<'NODE'
+const fs = require("node:fs");
+const [manifestPath, archiveListingPath] = process.argv.slice(2);
+const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+const archived = new Set(fs.readFileSync(archiveListingPath, "utf8").split(/\\r?\\n/).filter(Boolean));
+const required = new Set();
+for (const script of manifest.content_scripts || []) {
+  for (const file of [...(script.js || []), ...(script.css || [])]) required.add(file);
+}
+if (manifest.background && manifest.background.service_worker) required.add(manifest.background.service_worker);
+if (manifest.action && manifest.action.default_popup) required.add(manifest.action.default_popup);
+if (manifest.options_ui && manifest.options_ui.page) required.add(manifest.options_ui.page);
+for (const file of Object.values(manifest.icons || {})) required.add(file);
+if (manifest.action && manifest.action.default_icon) {
+  if (typeof manifest.action.default_icon === "string") required.add(manifest.action.default_icon);
+  else for (const file of Object.values(manifest.action.default_icon)) required.add(file);
+}
+const missing = [...required].filter((file) => !archived.has(file));
+if (missing.length) {
+  throw new Error("Archive is missing manifest-referenced files: " + missing.join(", "));
+}
+NODE
 
 # Verify each distinct website favicon once; multiple Labs experiments share their hostname's icon.
 while IFS= read -r site_icon; do

@@ -138,3 +138,23 @@ test("release package stages and verifies the automatic reload recovery worker",
   assert.match(script, /for required in .*src\/background\.js/,
     "The archive integrity checks must require the recovery worker.");
 });
+
+
+test("release package stages and verifies every manifest-declared content script", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "scripts", "package.sh"), "utf8");
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"));
+  const copyCommand = script.split("\\n").find((line) =>
+    line.startsWith('cp "$ROOT_DIR/src/storage.js"')
+  );
+  assert.ok(copyCommand, "The package staging command must explicitly copy source scripts.");
+  for (const contentScript of manifest.content_scripts || []) {
+    for (const filename of contentScript.js || []) {
+      assert.ok(copyCommand.includes('"$ROOT_DIR/' + filename + '"'),
+        "The package staging command must copy manifest script " + filename);
+    }
+  }
+  assert.match(script, /Independently verify every manifest-referenced script/);
+  assert.match(script, /manifest\.content_scripts/);
+  assert.match(script, /Archive is missing manifest-referenced files/);
+  assert.match(script, /src\/search-mode\.js/);
+});
