@@ -227,6 +227,9 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     // Turn the feature off, insert a new AI control, then turn it back on.
     // Both operations must work without reloading or navigating the page.
     await popup.locator("#feature-compose").uncheck();
+    console.log("[browser-test] second-cycle-after-uncheck=" + JSON.stringify({
+      checked: await popup.locator("#feature-compose").isChecked()
+    }));
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
       return control && !control.hasAttribute("data-hide-gemini-google-workspace");
@@ -291,10 +294,33 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(gmailNavigationsAfterLoad, 0, "Live toggles must not trigger a page navigation.");
 
     await popup.locator("#feature-compose").check();
-    await gmail.waitForFunction(() => {
-      const lightDomControl = document.querySelector("#ai-added-while-visible");
-      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
-    }, null, { timeout: 10000 });
+    console.log("[browser-test] second-cycle-after-check=" + JSON.stringify({
+      checked: await popup.locator("#feature-compose").isChecked()
+    }));
+    try {
+      await gmail.waitForFunction(() => {
+        const control = document.querySelector("#ai-added-while-visible");
+        return control?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      }, null, { timeout: 10000 });
+    } catch (error) {
+      const state = await gmail.evaluate(() => {
+        const control = document.querySelector("#ai-added-while-visible");
+        return {
+          href: location.href,
+          readyState: document.readyState,
+          controlExists: Boolean(control),
+          hiddenAttribute: control && control.getAttribute("data-hide-gemini-google-workspace"),
+          computedDisplay: control && getComputedStyle(control).display
+        };
+      }).catch((evaluateError) => ({ evaluationError: String(evaluateError) }));
+      console.log("[browser-test] second-cycle-light-diagnostic=" + JSON.stringify({
+        state,
+        navigationsAfterLoad: gmailNavigationsAfterLoad,
+        urlBeforeToggles: gmailUrlBeforeLiveToggles,
+        popupChecked: await popup.locator("#feature-compose").isChecked()
+      }));
+      throw error;
+    }
     try {
       await gmail.waitForFunction(() => {
         const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
