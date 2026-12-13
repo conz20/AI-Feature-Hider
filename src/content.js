@@ -34,6 +34,9 @@
     : null;
   const HIDDEN_ATTRIBUTE = "data-hide-gemini-google-workspace";
   const HIDDEN_PAGE_ATTRIBUTE = "data-hide-google-ai-page";
+  const COLLAPSED_LAYOUT_ATTRIBUTE = "data-hide-gemini-empty-layout";
+  const COLLAPSIBLE_LAYOUT_TAGS = new Set(["div", "section", "aside", "article"]);
+  const VISIBLE_LAYOUT_LEAF_TAGS = new Set(["a", "audio", "button", "canvas", "details", "hr", "iframe", "img", "input", "picture", "select", "summary", "svg", "textarea", "video"]);
   function getPageContext() {
     return {
       hostname: globalThis.location ? globalThis.location.hostname : "",
