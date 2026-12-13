@@ -293,10 +293,35 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     await popup.locator("#feature-compose").check();
     await gmail.waitForFunction(() => {
       const lightDomControl = document.querySelector("#ai-added-while-visible");
-      const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
-      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true" &&
-        shadowControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
-    });
+      return lightDomControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+    }, null, { timeout: 10000 });
+    try {
+      await gmail.waitForFunction(() => {
+        const shadowControl = document.querySelector("#shadow-ai-host")?.shadowRoot?.querySelector("#shadow-ai-control");
+        return shadowControl?.getAttribute("data-hide-gemini-google-workspace") === "true";
+      }, null, { timeout: 10000 });
+    } catch (error) {
+      const state = await gmail.evaluate(() => {
+        const host = document.querySelector("#shadow-ai-host");
+        const control = host?.shadowRoot?.querySelector("#shadow-ai-control");
+        return {
+          href: location.href,
+          readyState: document.readyState,
+          hostConnected: Boolean(host && host.isConnected),
+          controlExists: Boolean(control),
+          hiddenAttribute: control && control.getAttribute("data-hide-gemini-google-workspace"),
+          computedDisplay: control && getComputedStyle(control).display,
+          rootStyles: host?.shadowRoot?.querySelectorAll("style").length || 0
+        };
+      }).catch((evaluateError) => ({ evaluationError: String(evaluateError) }));
+      console.log("[browser-test] second-cycle-shadow-diagnostic=" + JSON.stringify({
+        state,
+        navigationsAfterLoad: gmailNavigationsAfterLoad,
+        urlBeforeToggles: gmailUrlBeforeLiveToggles
+      }));
+      throw error;
+    }
+    assert.equal(gmailNavigationsAfterLoad, 0, "Repeated live switches must not navigate or reload the page.");
 
     const iconAi = gmail.locator("#icon-ai");
     const ariaLabelledAi = gmail.locator("#aria-labelled-ai");
