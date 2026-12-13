@@ -18,7 +18,7 @@ Verified on **13 December 2026 (Australia/Sydney)**. The final implementation, A
 
 ## Final post-merge main verification — run #781
 
-- [x] PR #31 merged into `main` as commit `0af512a04e20f2b43e3c675c59f43385db6c5496`.
+- [x] Final release hand-off documentation synchronized on `main` at commit `0af512a04e20f2b43e3c675c59f43385db6c5496` (following PR #31's earlier merge).
 - [x] Post-merge GitHub Actions run #781 passed all seven jobs: source/tests/package build plus Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX.
 - [x] The Node test suite reported 125 entries: 123 passed, 0 failed and 2 skipped.
 - [x] Main package artifact [#16624197478](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16624197478) downloaded. Inner ZIP: `ai-feature-hider-1.4.0.zip`.
@@ -152,9 +152,12 @@ If a new ready-for-review run still does not appear after a fresh pull-request s
 
 **Important:** GitHub confirms the repository is public, so the `PRIVACY.md`, `SUPPORT.md` and Issues pages are intended to be publicly accessible. This environment could not perform an unauthenticated browser check. The owner should verify the exact links before submission.
 
-## Chrome Web Store account and submission\n\nOfficial account references: [developer registration and one-time fee](https://developer.chrome.com/docs/webstore/register), [2-Step Verification requirement](https://developer.chrome.com/docs/webstore/program-policies/two-step-verification).
+## Chrome Web Store account and submission
 
-- [ ] Confirm the developer account has Google's required 2-Step Verification enabled.
+Official account references: [developer registration and one-time fee](https://developer.chrome.com/docs/webstore/register), [2-Step Verification requirement](https://developer.chrome.com/docs/webstore/program-policies/two-step-verification).
+
+- [ ] Register a Chrome Web Store developer account and complete Google's one-time registration fee. Australia is a supported registration country. The developer-account email cannot be changed after creation, so choose it carefully.
+- [ ] Enable 2-Step Verification; Google requires it before publishing or updating a Chrome Web Store item.
 - [ ] Confirm current developer contact information and support details.
 - [ ] Complete the Privacy practices declarations to match the final ZIP, including Web browsing activity and Website content processing, plus stored settings/preferences where the dashboard asks for them.
 - [ ] Confirm single-purpose wording, website access and permission declarations match the manifest and privacy policy.
