@@ -12,7 +12,7 @@ Verified on **13 December 2026 (Australia/Sydney)**. The final implementation, A
 - [x] Main package artifact [#16624197478](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16624197478) downloaded and checked. Inner ZIP: `ai-feature-hider-1.4.0.zip`. SHA-256: `6560b6197b30ca72fd9c1d1e595a939847b8ec94d0de397ca227f9ee5ba88e54`; checksum sidecar verified successfully.
 - [x] Store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) downloaded and checked. It contains the 440×280 promo, two 1280×800 settings screenshots and two 360×600 popup previews.
 - [x] Package integrity verified. All 49 image mappings resolve to 39 unique local image files (29 SVGs and 10 PNGs). No remote image requests are made by the extension at runtime.
-- [x] Manifest checked: only the `storage` API permission is declared; no broad host permission is declared.
+- [x] Manifest checked: `storage`, `activeTab` and `scripting` are declared; no separate broad `host_permissions` or all-sites permission is declared. The active-tab helper injects only into the current tab after the user opens the popup and only when its URL matches an existing supported content-script pattern.
 - [x] The current run #781 store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) contains the 440×280 promotional PNG and four extension screenshots.
 - [x] README and release notes record the final merged state and exact package checksum.
 
@@ -85,7 +85,7 @@ Verified on **13 December 2026 (Australia/Sydney)**. The final implementation, A
 - [x] The focused storage module test run passed 8/8 cases in an isolated Node harness using the current branch's storage implementation and corresponding test cases; this is not the complete repository test suite.
 - [x] The matcher leaves ordinary unlabelled `aside` content visible while retaining recognised AI sidebars; the complete 54-case matcher test file passed in an isolated harness.
 - [x] Parsed all 16 JavaScript source, test and build files from the current branch; no syntax errors were found.
-- [x] Parsed the manifest and package metadata: both report version `1.4.0`, the manifest declares only `storage`, contains no broad host permission or all-sites match, and its 1,536 HTTPS match patterns are unique.
+- [x] Parsed the manifest and package metadata: both report version `1.4.0`, the manifest declares `storage`, `activeTab` and `scripting`, contains no separate broad host permission or all-sites match, and its 1,536 HTTPS content-script match patterns are unique.
 - [x] Run the expanded storage regression tests and complete suite on the redesigned main build; the complete suite passed in run #752.
 - [x] Confirm the exact ZIP tested by the browser matrix is the same verified 1.4.0 package artifact intended for owner review and store submission; all 49 image mappings resolve to local files inside the ZIP, with no remote image requests at runtime.
 - [x] Verify `SHA256SUMS.txt` against the package locally and in all six browser jobs; retain the workflow artifacts for 90 days.
