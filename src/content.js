@@ -189,10 +189,16 @@
 
     for (const element of elements) {
       const shadowRoot = element.shadowRoot;
-      if (!shadowRoot || observedShadowRoots.has(shadowRoot)) continue;
-      observedShadowRoots.add(shadowRoot);
-      observer.observe(shadowRoot, OBSERVER_OPTIONS);
-      installShadowRootStyles(shadowRoot);
+      if (!shadowRoot) continue;
+
+      if (!observedShadowRoots.has(shadowRoot)) {
+        observedShadowRoots.add(shadowRoot);
+        observer.observe(shadowRoot, OBSERVER_OPTIONS);
+        installShadowRootStyles(shadowRoot);
+      }
+
+      // Previously observed roots must still be rescanned when settings change.
+      // Otherwise a control hidden once could remain hidden after its switch is off.
       scan(shadowRoot);
     }
   }
