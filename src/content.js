@@ -229,8 +229,12 @@
   }
 
   function rescanKnownRoots() {
+    // Keep roots already observed separate from newly discovered roots: scan()
+    // handles new roots immediately, so only the pre-existing roots need a
+    // second pass for settings changes.
+    const existingShadowRoots = Array.from(observedShadowRoots);
     scan(document.documentElement);
-    for (const shadowRoot of Array.from(observedShadowRoots)) {
+    for (const shadowRoot of existingShadowRoots) {
       if (!shadowRoot.host || !shadowRoot.host.isConnected) {
         observedShadowRoots.delete(shadowRoot);
         continue;
@@ -248,10 +252,13 @@
     let current = element && element.nodeType === Node.ELEMENT_NODE
       ? element
       : element && element.parentElement;
+    const headingSelector = "h1, h2, h3, h4, [role='heading']";
     for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
       const tagName = String(current.tagName || "").toLowerCase();
-      if (tagName === "div" || tagName === "section" ||
-          tagName === "article" || tagName === "aside") return current;
+      if (tagName !== "div" && tagName !== "section" &&
+          tagName !== "article" && tagName !== "aside") continue;
+      const heading = current.querySelector(headingSelector);
+      if (heading && matcher.shouldHideElement(current, getPageContext(), settings)) return current;
     }
     return null;
   }
