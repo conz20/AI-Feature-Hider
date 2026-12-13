@@ -11,6 +11,7 @@ const popup = fs.readFileSync(path.join(root, "popup.html"), "utf8");
 const options = fs.readFileSync(path.join(root, "options.html"), "utf8");
 const popupStyles = fs.readFileSync(path.join(root, "popup.css"), "utf8");
 const optionsStyles = fs.readFileSync(path.join(root, "options.css"), "utf8");
+const testingDocs = fs.readFileSync(path.join(root, "TESTING.md"), "utf8");
 
 test("all service rows use locally bundled product images with no text-badge fallback", () => {
   assert.match(script, /const SERVICE_ICON_FILES = \{/);
@@ -232,7 +233,7 @@ test("each service-category header controls every AI feature in that category an
   assert.match(script, /data-category-visibility/);
   assert.match(popupStyles, /\\.category-master-control/);
   assert.match(popup, /Choose what to hide/);
-  assert.match(readmeTesting, /Category-level Hide all controls/);
+  assert.match(testingDocs, /Category-level Hide all controls/);
 });
 
 test("uses the AI Feature Hider name in both settings views", () => {
