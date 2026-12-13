@@ -466,3 +466,10 @@ test("states that page-data processing is strictly necessary for the extension's
     assert.match(content, /not (?:used )?for unrelated purposes/, filename + " must rule out unrelated use");
   }
 });
+
+
+test("Node package and extension manifest versions stay in sync", () => {
+  const packageJson = JSON.parse(readFileSync(join(__dirname, "..", "package.json"), "utf8"));
+  const manifest = JSON.parse(readFileSync(join(__dirname, "..", "manifest.json"), "utf8"));
+  assert.equal(packageJson.version, manifest.version);
+});
