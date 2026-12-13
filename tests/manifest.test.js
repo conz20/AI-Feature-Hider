@@ -201,7 +201,17 @@ test("uses Manifest V3 and the expected extension identity", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "AI Feature Hider for Google Workspace™");
   assert.equal(manifest.short_name, "AI Feature Hider");
-  assert.equal(manifest.version, "1.4.1");
+  assert.equal(manifest.version, "1.4.2");
+});
+
+test("uses the Gemini sparkle with a separate red blocked slash", () => {
+  const iconSource = readFileSync(join(__dirname, "..", "icons", "icon.svg"), "utf8");
+  assert.match(iconSource, /Gemini blocked/);
+  for (const color of ["#EA4335", "#4285F4", "#34A853", "#FBBC04"]) {
+    assert.ok(iconSource.includes(color), "Missing Gemini brand colour " + color);
+  }
+  assert.match(iconSource, /<path d="M20 108 L108 20" fill="none" stroke="#EA4335"/);
+  assert.match(iconSource, /<path d="M20 108 L108 20" fill="none" stroke="#FFFFFF"/);
 });
 
 test("includes the required extension icon sizes", () => {
