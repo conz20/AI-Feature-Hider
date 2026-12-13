@@ -24,7 +24,7 @@ The extension stores only the user's service and individual feature on/off prefe
 - **scripting:** lets the extension insert its own local CSS and content-script files into that current tab when the content script is not already running. Before injection, the extension checks that the tab is HTTPS and that its hostname and path match one of the existing supported content-script patterns in `manifest.json`.
 - **Website access:** the regular content script runs only on the exact HTTPS Google-owned hosts and routes listed in manifest.json, plus the official Google Flow Music hosts `flowmusic.app` and `www.flowmusic.app`. The patterns cover supported Google services and the documented Search routes; they do not grant access to unrelated websites or every page on every Google domain.
 
-The extension does not request tabs, history, bookmarks or all-sites permissions. It has no background service worker, does not load remotely hosted code, and its own extension source does not make network requests.
+The extension does not request the broad `tabs` permission, browsing history, bookmarks or all-sites access. `activeTab` is temporary and limited to the current tab after the user opens the popup. It has no background service worker, does not load remotely hosted code, and its own extension source does not make network requests.
 
 ## What the extension does not do
 
