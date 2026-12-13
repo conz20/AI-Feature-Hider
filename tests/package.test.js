@@ -121,3 +121,11 @@ test("store promotional artwork references real local product images and the ext
   assert.doesNotMatch(promo, />(?:GM|DR|DC|SH|MT|YT)</, "The promo must not use the old initials badges.");
   assert.doesNotMatch(promo, /<image\b|\shref=/i, "The promo must not load remote images.");
 });
+
+test("release package stages and verifies the active-tab helper used by both settings views", () => {
+  const script = fs.readFileSync(path.join(__dirname, "..", "scripts", "package.sh"), "utf8");
+  assert.match(script, /cp "\$ROOT_DIR\/src\/storage\.js" "\$ROOT_DIR\/src\/active-tab\.js"/,
+    "The helper loaded by popup.html and options.html must be copied into the staged extension.");
+  assert.match(script, /for required in .*src\/storage\.js src\/active-tab\.js/,
+    "Archive integrity checks must require the active-tab helper.");
+});

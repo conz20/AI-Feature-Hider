@@ -15,7 +15,7 @@ rm -rf "$OUTPUT_DIR"
 mkdir -p "$STAGE_DIR/src" "$STAGE_DIR/icons" "$STAGE_DIR/assets/service-icons" "$STAGE_DIR/THIRD_PARTY_NOTICES"
 
 cp "$ROOT_DIR/manifest.json" "$ROOT_DIR/popup.html" "$ROOT_DIR/popup.css" "$ROOT_DIR/popup.js" "$ROOT_DIR/options.html" "$ROOT_DIR/options.css" "$STAGE_DIR/"
-cp "$ROOT_DIR/src/storage.js" "$ROOT_DIR/src/gemini-matcher.js" "$ROOT_DIR/src/content.js" "$ROOT_DIR/src/hide-gemini.css" "$STAGE_DIR/src/"
+cp "$ROOT_DIR/src/storage.js" "$ROOT_DIR/src/active-tab.js" "$ROOT_DIR/src/gemini-matcher.js" "$ROOT_DIR/src/content.js" "$ROOT_DIR/src/hide-gemini.css" "$STAGE_DIR/src/"
 # Install the standard SVG and ICO conversion tools on GitHub-hosted release builds.
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
   sudo apt-get update
@@ -44,7 +44,7 @@ find "$STAGE_DIR" -type f -exec touch -t 200001010000 {} +
 unzip -tq "$ARCHIVE"
 unzip -Z1 "$ARCHIVE" > "$ARCHIVE_CONTENTS_FILE"
 
-for required in manifest.json popup.html popup.js options.html options.css src/storage.js src/gemini-matcher.js src/content.js src/hide-gemini.css icons/icon-16.png icons/icon-32.png icons/icon-48.png icons/icon-128.png; do
+for required in manifest.json popup.html popup.js options.html options.css src/storage.js src/active-tab.js src/gemini-matcher.js src/content.js src/hide-gemini.css icons/icon-16.png icons/icon-32.png icons/icon-48.png icons/icon-128.png; do
   grep -Fx "$required" "$ARCHIVE_CONTENTS_FILE" >/dev/null || { echo "Package is missing $required" >&2; exit 1; }
 done
 
