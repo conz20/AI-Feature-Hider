@@ -264,7 +264,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     const googleSearchFixtureHtml =
       "<!doctype html><html lang=\"en\"><head><title>Local Google Search fixture</title></head><body>" +
       "<header id=\"search-header\">Search results</header>" +
-      "<nav id=\"search-tabs\"><a id=\"ai-mode-tab\" href=\"/ai?q=example\">AI Mode</a><a id=\"ai-mode-udm-tab\" href=\"/search?q=example&amp;udm=50\">Mode IA</a><a id=\"images-tab\" href=\"/search?tbm=isch\">Images</a></nav>" +
+      "<nav id=\"search-tabs\"><a id=\"ai-mode-tab\" href=\"/ai?q=example\">Mode IA</a><a id=\"ai-mode-udm-tab\" href=\"/search?q=example&amp;udm=50\">Mode IA</a><a id=\"images-tab\" href=\"/search?tbm=isch\">Images</a></nav>" +
       "<main id=\"rso\">" +
       "<div id=\"search-ai-slot\" class=\"MjjYud\" style=\"min-height:360px;height:360px;padding:24px;background:#eee\">" +
       "<div class=\"AI-overview-shell\"><section id=\"google-ai-overview\"><h2>AI Overview</h2><p>AI-generated answer.</p></section>" +
