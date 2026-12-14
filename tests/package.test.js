@@ -63,7 +63,7 @@ test("writes a SHA-256 sidecar for the exact release archive", () => {
 });
 
 
-test("all browser jobs consume the one checksum-verified release artifact", () => {
+test("the Google Chrome job consumes the one checksum-verified release artifact", () => {
   const workflow = fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "validate.yml"), "utf8");
   const validateStart = workflow.indexOf("  validate:");
   const matrixStart = workflow.indexOf("  browser-matrix:");
@@ -82,7 +82,7 @@ test("all browser jobs consume the one checksum-verified release artifact", () =
   assert.ok(actionUses.length >= 4, "Every GitHub-maintained action must be pinned to a full commit SHA.");
   assert.doesNotMatch(workflow, /^\s*uses:\s*actions\/[^@\s]+@v[0-9]/m, "Floating GitHub Actions version tags are not allowed.");
   assert.match(browserMatrix, /sha256sum --check SHA256SUMS\.txt/);
-  assert.doesNotMatch(browserMatrix, /npm run package/, "Browser jobs must not rebuild different ZIPs.");
+  assert.doesNotMatch(browserMatrix, /npm run package/, "The Chrome job must not rebuild a different ZIP.");
 });
 
 test("release package includes bundled product images and Google-served site favicons", () => {
