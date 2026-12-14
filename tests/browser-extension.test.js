@@ -94,15 +94,30 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         scrollable: scroll.scrollHeight > scroll.clientHeight
       };
     });
-    assert.equal(popupLayout.width, 360, "Toolbar popup should use a standard compact width.");
+    assert.equal(popupLayout.width, 400, "Toolbar popup should be wide enough for readable labels and controls.");
     assert.equal(popupLayout.height, 600, "Toolbar popup should stay within the standard compact height.");
     assert.equal(popupLayout.overflowY, "auto", "The settings list should scroll vertically.");
     assert.equal(popupLayout.scrollable, true, "The settings list should contain its own scrollbar.");
+    const popupScrollProof = await popup.evaluate(() => {
+      const scroll = document.querySelector(".settings-scroll");
+      scroll.scrollTop = scroll.scrollHeight;
+      const reachedBottom = scroll.scrollTop > 0 &&
+        scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1;
+      scroll.scrollTop = 0;
+      return { reachedBottom, returnedToTop: scroll.scrollTop === 0 };
+    });
+    assert.equal(popupScrollProof.reachedBottom, true, "The list must scroll all the way to its last setting.");
+    assert.equal(popupScrollProof.returnedToTop, true, "The list must scroll smoothly back to its first setting.");
+    const serviceLabelSize = await popup.locator(".service .feature-copy label").first()
+      .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+    assert.ok(serviceLabelSize >= 14, "Service labels should be comfortably readable.");
     const popupDescriptions = await popup.locator(".service small").evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element).display)
     );
     assert.ok(popupDescriptions.length > 0, "Service and feature descriptions should remain available in the page markup.");
-    assert.ok(popupDescriptions.every((display) => display === "none"), "The compact toolbar popup must hide description blocks instead of expanding each row.");
+    assert.ok(popupDescriptions.every((display) => display === "block"), "The readable toolbar popup should show useful service descriptions.");
+    const popupDescriptionSize = await popup.locator(".service small").first().evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+    assert.ok(popupDescriptionSize >= 11, "Service descriptions should remain comfortably readable.");
 
     diagnostic("waiting for local service icons to finish loading");
     await popup.waitForFunction(() => {
@@ -219,7 +234,8 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         "<button id=\"ordinary-tooltip\" title=\"Gemini\">Save</button>" +
         "<span id=\"ai-feature-name\">AI-powered helper</span>" +
         "<button id=\"aria-labelled-ai\" aria-labelledby=\"ai-feature-name\"></button>" +
-        "<section id=\"ai-overview\"><h2>AI Overview</h2><p>Generated search answer.</p></section>" +
+        "<div id=\"ai-layout-shell\" style=\"height:360px;min-height:360px;padding:24px\"><div id=\"ai-layout-slot\"><section id=\"ai-overview\"><h2>AI Overview</h2><p>Generated search answer.</p></section></div></div>" +
+        "<div id=\"mixed-research-shell\"><section id=\"mixed-ai-overview\"><h2>AI Overview</h2><p>Generated answer.</p></section><p id=\"research-neighbour\">Ordinary research result must remain visible.</p></div>" +
         "<div id=\"generic-ai-overview\"><div><h2>AI Overview</h2></div><p>Generated answer in a generic container.</p></div>" +
         "<div id=\"short-ai-overview\"><h2>AI Overview</h2><p>Yes.</p></div>" +
         "<div id=\"ai-inbox-suggestions\"><h2>Suggested to-dos</h2><p>Tasks suggested from recent messages.</p></div>" +
@@ -243,6 +259,20 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await aiControl.isVisible(), false);
     assert.equal(await describeChangeControl.isVisible(), false);
     assert.equal(await normalControl.isVisible(), true);
+    const emptyAiLayout = await gmail.locator("#ai-layout-shell").evaluate((element) => ({
+      display: getComputedStyle(element).display,
+      height: element.getBoundingClientRect().height
+    }));
+    assert.equal(emptyAiLayout.display, "none",
+      "The empty fixed-height Google layout shell around a hidden AI Overview must collapse.");
+    assert.equal(emptyAiLayout.height, 0,
+      "Hiding the AI panel must remove its reserved blank space rather than leave a large gap.");
+    assert.equal(await gmail.locator("#mixed-ai-overview").isVisible(), false,
+      "The AI card should be hidden inside a results container.");
+    assert.equal(await gmail.locator("#mixed-research-shell").isVisible(), true,
+      "The containing research-results layout must remain visible when it still has useful content.");
+    assert.equal(await gmail.locator("#research-neighbour").isVisible(), true,
+      "Ordinary neighbouring research content must not be removed with the AI card.");
 
     // A toolbar setting must affect the already-open tab without navigating it.
     let gmailNavigationsAfterLoad = 0;
@@ -594,18 +624,18 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     if (process.env.CAPTURE_STORE_SCREENSHOTS === "1") {
       const screenshotDir = process.env.STORE_SCREENSHOT_DIR || path.join(extensionPath, "dist", "store-screenshots");
       fs.mkdirSync(screenshotDir, { recursive: true });
-      await popup.setViewportSize({ width: 360, height: 600 });
+      await popup.setViewportSize({ width: 400, height: 600 });
       await popup.evaluate(() => {
         const list = document.querySelector(".settings-scroll");
         if (list) list.scrollTop = 0;
       });
       await popup.screenshot({
-        path: path.join(screenshotDir, "toolbar-popup-preview-360x600.png"),
+        path: path.join(screenshotDir, "toolbar-popup-preview-400x600.png"),
         fullPage: false
       });
       await popup.locator("#product-gmail").evaluate((element) => element.scrollIntoView({ block: "start" }));
       await popup.screenshot({
-        path: path.join(screenshotDir, "toolbar-popup-features-360x600.png"),
+        path: path.join(screenshotDir, "toolbar-popup-features-400x600.png"),
         fullPage: false
       });
       await optionsPage.setViewportSize({ width: 1280, height: 800 });
@@ -619,10 +649,10 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         path: path.join(screenshotDir, "settings-features-1280x800.png"),
         fullPage: false
       });
-      for (const filename of ["toolbar-popup-preview-360x600.png", "toolbar-popup-features-360x600.png"]) {
+      for (const filename of ["toolbar-popup-preview-400x600.png", "toolbar-popup-features-400x600.png"]) {
         const popupPng = fs.readFileSync(path.join(screenshotDir, filename));
         assert.equal(popupPng.toString("hex", 0, 8), "89504e470d0a1a0a", filename + " must be a PNG");
-        assert.equal(popupPng.readUInt32BE(16), 360, filename + " width");
+        assert.equal(popupPng.readUInt32BE(16), 400, filename + " width");
         assert.equal(popupPng.readUInt32BE(20), 600, filename + " height");
         assert.ok(popupPng.length > 5000, filename + " must contain the rendered extension UI");
       }

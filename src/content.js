@@ -34,6 +34,9 @@
     : null;
   const HIDDEN_ATTRIBUTE = "data-hide-gemini-google-workspace";
   const HIDDEN_PAGE_ATTRIBUTE = "data-hide-google-ai-page";
+  const COLLAPSED_LAYOUT_ATTRIBUTE = "data-hide-gemini-empty-layout";
+  const COLLAPSIBLE_LAYOUT_TAGS = new Set(["div", "section", "aside", "article"]);
+  const VISIBLE_LAYOUT_LEAF_TAGS = new Set(["a", "audio", "button", "canvas", "details", "hr", "iframe", "img", "input", "picture", "select", "summary", "svg", "textarea", "video"]);
   function getPageContext() {
     return {
       hostname: globalThis.location ? globalThis.location.hostname : "",
@@ -127,6 +130,79 @@
     else document.documentElement.removeAttribute(HIDDEN_PAGE_ATTRIBUTE);
   }
 
+  function hasRenderableLayoutContent(element, depth = 0) {
+    // Treat deeply nested or unknown layouts as meaningful rather than hiding
+    // a large container after an unbounded recursive walk.
+    if (depth >= 8) return true;
+    if (!element || (element.nodeType !== Node.ELEMENT_NODE &&
+        element.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return false;
+    if (element.nodeType === Node.ELEMENT_NODE &&
+        (element.hasAttribute(HIDDEN_ATTRIBUTE) ||
+          element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE))) return false;
+
+    for (const child of Array.from(element.childNodes || [])) {
+      if (child.nodeType === Node.TEXT_NODE && (child.textContent || "").trim()) return true;
+      if (child.nodeType !== Node.ELEMENT_NODE) continue;
+      if (child.hasAttribute(HIDDEN_ATTRIBUTE) ||
+          child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) continue;
+
+      const tagName = String(child.tagName || "").toLowerCase();
+      if (tagName === "script" || tagName === "style" || tagName === "template") continue;
+      if (VISIBLE_LAYOUT_LEAF_TAGS.has(tagName)) return true;
+
+      const role = String(child.getAttribute("role") || "").toLowerCase();
+      if (role === "button" || role === "link" || role === "textbox" ||
+          role === "combobox" || role === "listbox" || role === "checkbox" ||
+          role === "switch" || role === "menuitem") return true;
+      // Do not collapse a custom component whose visible content is inside
+      // Shadow DOM that this light-DOM walk cannot safely inspect.
+      if (child.shadowRoot || tagName.includes("-")) return true;
+      if (hasRenderableLayoutContent(child, depth + 1)) return true;
+    }
+    return false;
+  }
+
+  function collapseEmptyAiLayoutAncestors(element, includeSelf = false) {
+    let current = includeSelf && element && element.nodeType === Node.ELEMENT_NODE
+      ? element
+      : element && element.parentElement;
+    if (includeSelf && current &&
+        !COLLAPSIBLE_LAYOUT_TAGS.has(String(current.tagName || "").toLowerCase())) {
+      current = current.parentElement;
+    }
+
+    for (let depth = 0; current && depth < 6; depth += 1, current = current.parentElement) {
+      const tagName = String(current.tagName || "").toLowerCase();
+      if (!COLLAPSIBLE_LAYOUT_TAGS.has(tagName)) break;
+
+      const currentIsHidden = current.getAttribute(HIDDEN_ATTRIBUTE) === "true";
+      const hiddenDescendant = currentIsHidden ||
+        Boolean(current.querySelector &&
+          current.querySelector("[" + HIDDEN_ATTRIBUTE + "=\"true\"]"));
+
+      if (!hiddenDescendant) {
+        if (current.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+          current.removeAttribute(COLLAPSED_LAYOUT_ATTRIBUTE);
+        }
+        continue;
+      }
+
+      if (!currentIsHidden && hasRenderableLayoutContent(current)) {
+        if (current.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+          current.removeAttribute(COLLAPSED_LAYOUT_ATTRIBUTE);
+        }
+        // A visible sibling means this and every larger wrapper still has
+        // useful content. Do not collapse a surrounding results container.
+        break;
+      }
+
+      if (!currentIsHidden &&
+          current.getAttribute(COLLAPSED_LAYOUT_ATTRIBUTE) !== "true") {
+        current.setAttribute(COLLAPSED_LAYOUT_ATTRIBUTE, "true");
+      }
+    }
+  }
+
   function updateElement(element, panelCandidate = false) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
 
@@ -134,7 +210,10 @@
     // wrappers identified by their AI heading are explicitly opted in below.
     if (!panelCandidate && typeof element.matches === "function" &&
         !element.matches(CANDIDATE_SELECTOR)) {
-      if (element.hasAttribute(HIDDEN_ATTRIBUTE)) element.removeAttribute(HIDDEN_ATTRIBUTE);
+      if (element.hasAttribute(HIDDEN_ATTRIBUTE)) {
+        element.removeAttribute(HIDDEN_ATTRIBUTE);
+        collapseEmptyAiLayoutAncestors(element, true);
+      }
       return;
     }
 
@@ -142,10 +221,16 @@
       if (element.getAttribute(HIDDEN_ATTRIBUTE) !== "true") {
         element.setAttribute(HIDDEN_ATTRIBUTE, "true");
       }
+      collapseEmptyAiLayoutAncestors(element, true);
       return;
     }
 
-    if (element.hasAttribute(HIDDEN_ATTRIBUTE)) element.removeAttribute(HIDDEN_ATTRIBUTE);
+    if (element.hasAttribute(HIDDEN_ATTRIBUTE)) {
+      element.removeAttribute(HIDDEN_ATTRIBUTE);
+      collapseEmptyAiLayoutAncestors(element, true);
+    } else if (element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+      collapseEmptyAiLayoutAncestors(element, true);
+    }
   }
 
   function updateHeadingPanelContainers(root) {
@@ -161,7 +246,15 @@
       if (!headingText) continue;
       let current = heading.parentElement;
       for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
-        if (String(current.tagName || "").toLowerCase() !== "div") continue;
+        const tagName = String(current.tagName || "").toLowerCase();
+        // A recognised semantic panel is the smallest safe hiding target.
+        // Do not hide a surrounding div that may also contain ordinary results.
+        if ((tagName === "section" || tagName === "article" || tagName === "aside") &&
+            matcher.shouldHideElement(current, getPageContext(), settings)) {
+          updateElement(current, true);
+          break;
+        }
+        if (tagName !== "div") continue;
         const panelText = (current.textContent || "").replace(/\s+/g, " ").trim();
         // Skip a wrapper that contains only the heading. Prefer the nearest
         // small container that also holds the answer, and never walk up to the
@@ -177,7 +270,7 @@
 
   function installShadowRootStyles(shadowRoot) {
     const selector = '[data-hide-gemini-google-workspace="true"]';
-    const rule = selector + "{display:none !important;visibility:hidden !important;}";
+    const rule = selector + ', [data-hide-gemini-empty-layout="true"]{display:none !important;visibility:hidden !important;}';
 
     // Prefer a constructed stylesheet: unlike a page-created <style> element,
     // it is not dependent on the host page allowing inline style elements.
@@ -334,7 +427,15 @@
       if (!headingText) continue;
       let current = heading.parentElement;
       for (let depth = 0; current && depth < 4; depth += 1, current = current.parentElement) {
-        if (String(current.tagName || "").toLowerCase() !== "div") continue;
+        const tagName = String(current.tagName || "").toLowerCase();
+        // Match updateHeadingPanelContainers: a recognised semantic panel is
+        // the leaf target, not the wider results container around it.
+        if ((tagName === "section" || tagName === "article" || tagName === "aside") &&
+            matcher.shouldHideElement(current, getPageContext(), settings)) {
+          candidates.add(current);
+          break;
+        }
+        if (tagName !== "div") continue;
         const panelText = (current.textContent || "").replace(/\s+/g, " ").trim();
         // Match updateHeadingPanelContainers exactly: do not treat a wrapper
         // containing only a heading as an unresolved AI panel.
@@ -512,8 +613,13 @@
   observer = new MutationObserver((records) => {
     refreshForRouteChange();
     const rootsToScan = new Set();
+    const layoutRootsToRefresh = new Set();
 
     for (const record of records) {
+      const affectedElement = record.target && record.target.nodeType === Node.ELEMENT_NODE
+        ? record.target
+        : record.target && record.target.parentElement;
+      if (affectedElement) layoutRootsToRefresh.add(affectedElement);
       if (record.type === "childList") {
         // A label can be replaced by setting textContent, so resolve ARIA
         // references in the same document or Shadow DOM root.
@@ -541,6 +647,7 @@
       }
     }
 
+    for (const root of layoutRootsToRefresh) collapseEmptyAiLayoutAncestors(root, true);
     scheduleScans(rootsToScan);
   });
 

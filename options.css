@@ -1,5 +1,5 @@
 body{width:auto;min-width:320px;height:auto;max-height:none;min-height:100vh;overflow-x:hidden;overflow-y:auto;background:#f8f9fa}
-main{height:auto;display:block;width:100%;max-width:720px;min-height:100vh;margin:0 auto;padding:24px 24px 32px}
+main{height:auto;display:block;width:100%;max-width:820px;min-height:100vh;margin:0 auto;padding:24px 24px 32px}
 header h1{font-size:24px;margin:0 0 5px}
 header p{font-size:14px;line-height:1.5;margin:0 0 14px;color:#5f6368;max-width:620px}
 .privacy-notice{margin:0 0 12px;padding:10px 12px;border:1px solid #dadce0;border-radius:8px;background:#fff;color:#5f6368;font-size:12px;line-height:1.5}
@@ -38,3 +38,49 @@ footer{padding:18px 0 0;font-size:11px;color:#5f6368}
 .category-heading p{font-size:12px}
 .category-visibility,.visibility-status{font-size:10px;padding:3px 8px}
 .visibility-status{margin-top:4px}
+
+
+/* Larger, more comfortable controls and normal page scrolling. */
+body.options-view {
+  font-size: 15px;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+body.options-view main { max-width: 820px; padding: 28px 28px 40px; }
+body.options-view header h1 { font-size: 28px; line-height: 1.25; }
+body.options-view header p { font-size: 15px; line-height: 1.55; max-width: 700px; }
+body.options-view .privacy-notice { font-size: 13px; line-height: 1.55; }
+body.options-view .master { padding: 14px 16px; }
+body.options-view .master strong { font-size: 16px; }
+body.options-view .master small { font-size: 13px; line-height: 1.45; }
+body.options-view #status { font-size: 12px; }
+body.options-view .section-heading { font-size: 18px; }
+body.options-view .service { min-height: 66px; padding: 12px 14px; }
+body.options-view .service-icon { width: 34px; height: 34px; flex-basis: 34px; }
+body.options-view .feature-copy { gap: 12px; }
+body.options-view .feature-copy label { font-size: 15px; line-height: 1.4; }
+body.options-view .feature-copy small { font-size: 12px; line-height: 1.5; max-width: 660px; }
+body.options-view .product-service { min-height: 70px; padding: 12px 14px 8px; }
+body.options-view .product-name { font-size: 16px; }
+body.options-view .hide-all-label { font-size: 13px; }
+body.options-view .product-options-toggle { min-height: 46px; padding: 9px 12px; font-size: 14px; }
+body.options-view .product-options-count { font-size: 13px; }
+body.options-view .product-options-content .feature-row { min-height: 54px; padding: 10px 12px; }
+body.options-view .product-options-content .feature-copy label { font-size: 14px; }
+body.options-view .product-options-content .feature-copy small { font-size: 12px; }
+body.options-view .category-heading { padding: 16px 14px 11px; }
+body.options-view .category-heading h3 { font-size: 17px; }
+body.options-view .category-heading p { font-size: 13px; }
+body.options-view .category-visibility, body.options-view .visibility-status { font-size: 11px; padding: 4px 9px; }
+body.options-view .pause-control { padding: 12px 14px; }
+body.options-view .pause-control strong { font-size: 15px; }
+body.options-view .pause-control small { font-size: 12px; }
+body.options-view .pause-toggle { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+body.options-view .search-mode-control strong { font-size: 15px; }
+body.options-view .search-mode-control small { font-size: 12px; }
+body.options-view .search-mode-control select { min-height: 40px; font-size: 14px; }
+body.options-view .shortcut-hint { font-size: 12px; }
+body.options-view footer { font-size: 12px; }
+@media (max-width: 560px) {
+  body.options-view main { padding: 18px 14px 28px; }
+}

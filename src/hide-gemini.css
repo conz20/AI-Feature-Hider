@@ -20,3 +20,10 @@ html[data-hide-google-ai-page="true"] body::before {
   text-align: center;
   visibility: visible !important;
 }
+
+
+/* Remove layout slots that contain nothing except already-hidden AI content. */
+[data-hide-gemini-empty-layout="true"] {
+  display: none !important;
+  visibility: hidden !important;
+}
