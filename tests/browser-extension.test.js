@@ -692,7 +692,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
 
     // Both settings views remain open. A change in either view must update
     // the other view from browser-managed storage without requiring a reload.
-    assert.equal(await optionsPage.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should be visible under Gmail without opening its group.");
+    assert.equal(await optionsPage.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should remain visible because its group was selected open in the toolbar popup.");
     await optionsPage.locator("#feature-compose").uncheck();
     await popup.waitForFunction(() => document.querySelector("#service-gmail")?.indeterminate === true);
     await popup.locator("#service-gmail").check();
@@ -713,14 +713,27 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await optionsPage.locator("#services .product-service img.service-icon").count(), 49);
     const firstOptionsGroup = optionsGroupToggles.first();
     const firstOptionsContentId = await firstOptionsGroup.getAttribute("aria-controls");
-    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "true", "The full settings page should also start with its feature groups expanded.");
-    assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), true);
-    await firstOptionsGroup.click();
-    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "false");
+    const gmailOptionsGroup = optionsPage.locator("#product-gmail .product-options-toggle");
+    const gmailOptionsContentId = await gmailOptionsGroup.getAttribute("aria-controls");
+    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "false",
+      "The shared feature group should remain closed because Gmail is the selected open group.");
     assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), false);
+    assert.equal(await gmailOptionsGroup.getAttribute("aria-expanded"), "true",
+      "The full settings page should restore the Gmail dropdown selected in the toolbar popup.");
+    assert.equal(await optionsPage.locator("#" + gmailOptionsContentId).isVisible(), true);
+
     await firstOptionsGroup.click();
     assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "true");
     assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), true);
+    assert.equal(await gmailOptionsGroup.getAttribute("aria-expanded"), "false",
+      "Opening another dropdown in full settings should close Gmail as well.");
+    assert.equal(await optionsPage.locator("#" + gmailOptionsContentId).isVisible(), false);
+    await firstOptionsGroup.click();
+    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "false");
+    assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), false);
+    await gmailOptionsGroup.click();
+    assert.equal(await gmailOptionsGroup.getAttribute("aria-expanded"), "true");
+    assert.equal(await optionsPage.locator("#" + gmailOptionsContentId).isVisible(), true);
 
     if (process.env.CAPTURE_STORE_SCREENSHOTS === "1") {
       const screenshotDir = process.env.STORE_SCREENSHOT_DIR || path.join(extensionPath, "dist", "store-screenshots");
