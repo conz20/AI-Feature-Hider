@@ -33,7 +33,7 @@
     /\bRecaps?\s+from\s+(?:Google\s+)?Meet\b/i
   ]);
   const PANEL_HEADING_PATTERNS = Object.freeze([
-    /^AI\s+Overview\b/i, /^AI[-\s]+generated\s+(?:answer|response|summary)\b/i,
+    /^AI\s+Overview\b/i, /^Organized\s+with\s+AI\b/i, /^AI[-\s]+generated\s+(?:answer|response|summary)\b/i,
     /^AI\s+(?:answer|response|summary|inbox)\b/i,
     /^Gemini\s*$/i, /^Gemini\s+(?:assistant|response|summary|side\s+panel)\b/i,
     /^Ask\s+(?:Maps|Photos|YouTube|Studio)\b/i,
@@ -78,7 +78,7 @@
   ]);
 
   const SEARCH_PATTERNS = Object.freeze([
-    /\bAI[-\s]+answers?\b/i, /\bAI[-\s]+responses?\b/i, /\bAI\s+tools?\b/i,
+    /\bAI[-\s]+answers?\b/i, /\bAI[-\s]+responses?\b/i, /\bOrganized\s+with\s+AI\b/i, /\bAI[-\s]+organized\s+results?\b/i, /\bAI\s+tools?\b/i,
     /\bmodel\s+picker\b/i, /\bGoogle\s+Labs\b/i,
     /\bAI\s+(?:offers?|promotions?|promos?)\b/i,
     /\bGoogle\s+AI\s+(?:offers?|promotions?|plans?)\b/i,
@@ -409,6 +409,7 @@
 
     if (matchesAny(text, WORKSPACE_AGENT_PATTERNS)) return "workspaceAgent";
     if (service === "search") {
+      if (/Organized\s+with\s+AI|AI[-\s]+organized\s+results?/i.test(text)) return "overview";
       if (/Try\s+it\s+on|Virtual\s+try[- ]?on/i.test(text)) return "searchTryOn";
       if (/AI\s+Mode/i.test(text)) return "aimode";
       if (/AI\s+Overview|AI[-\s]+answer|AI[-\s]+response/i.test(text)) return "overview";
