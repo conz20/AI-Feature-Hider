@@ -142,6 +142,24 @@ test("recognises localized and icon-only AI Mode tabs from Google's udm=50 desti
   assert.equal(matcher.shouldHideElement(unrelated, search), false);
 });
 
+test("routes AI Mode reply panels through the AI Mode switch, separately from AI Overviews", () => {
+  const search = on("www.google.com.au", "/search");
+  const aiModeReply = makeElement({
+    tagName: "SECTION",
+    role: "region",
+    heading: { textContent: "AI Mode reply for this search" },
+    textContent: "AI Mode reply for this search\\nA generated conversational answer."
+  });
+
+  assert.equal(matcher.shouldHideElement(aiModeReply, search), true);
+  assert.equal(matcher.shouldHideElement(aiModeReply, search, {
+    features: { aimode: false, overview: true }
+  }), false, "Turning off AI Mode hiding must leave an AI Mode reply visible.");
+  assert.equal(matcher.shouldHideElement(aiModeReply, search, {
+    features: { aimode: true, overview: false }
+  }), true, "The AI Mode switch must hide the reply even when Overview hiding is off.");
+});
+
 test("hides Gmail summaries, writing tools, replies, AI Inbox, Studio, Automate and clear upgrade offers", () => {
   const gmail = on("mail.google.com");
   for (const label of ["Summarize this email", "Email summary", "Search summary", "Help me write", "Proofread", "Suggested replies", "Suggest a reply", "AI Inbox", "Automate", "Studio", "Get more with Google Workspace", "Google Workspace upgrade offer"]) {
