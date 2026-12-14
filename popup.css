@@ -130,7 +130,7 @@ body.popup-view .product-options-toggle { width: calc(100% - 36px); margin-left:
 body.popup-view .product-options-count { font-size: 11px; }
 body.popup-view .product-options-content { padding-left: 36px; }
 body.popup-view .product-options-content .feature-row { min-height: 44px; padding: 7px 6px; }
-body.popup-view .product-options-content .feature-copy label { font-size: 12px; line-height: 1.4; }
+body.popup-view .product-options-content .feature-copy label { font-size: 14px; line-height: 1.4; }
 body.popup-view .product-options-content .feature-copy small { display: block; font-size: 11px; line-height: 1.4; }
 body.popup-view .no-product-options { font-size: 11px; line-height: 1.45; }
 body.popup-view .category-heading { padding: 11px 6px 7px; }
