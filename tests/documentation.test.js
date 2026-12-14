@@ -43,7 +43,7 @@ test("contributor guidance links the code of conduct and licensing status", () =
 test("both AI Feature Hider headers state Google Chrome-only installation and explain the SHA-256 sidecar", () => {
   for (const name of ["popup.html", "options.html"]) {
     const html = read(name);
-    assert.match(html, /Google Chrome only/i, name + " must identify the one supported installation browser.");
+    assert.match(html, /Google Chrome desktop only/i, name + " must identify the one supported installation browser.");
     assert.match(html, /SHA256SUMS\.txt/, name + " must explain where the GitHub test ZIP checksum is supplied.");
     assert.match(html, /actions\/workflows\/validate\.yml/, name + " must link to the verified build artifacts.");
   }
