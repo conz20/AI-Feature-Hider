@@ -67,6 +67,7 @@ test("does not redirect AI Mode routes when the user has disabled that feature o
   const context = { hostname: "www.google.com", pathname: "/search" };
   const url = "https://www.google.com/search?q=cats&udm=50";
   assert.equal(getClassicSearchRedirect(url, context, { features: { aimode: false } }, matcher), null);
+  assert.equal(getClassicSearchRedirect(url, context, { services: { search: false }, features: { aimode: true } }, matcher), null);
   assert.equal(getClassicSearchRedirect(url, context, { features: { aimode: true }, paused: true }, matcher), null);
   assert.equal(getClassicSearchRedirect("https://www.google.com/search?q=cats", context, { features: { aimode: true } }, matcher), null);
   assert.equal(getClassicSearchRedirect("https://example.com/search?q=cats&udm=50", { hostname: "example.com", pathname: "/search" }, { features: { aimode: true } }, matcher), null);
