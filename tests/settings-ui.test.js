@@ -55,6 +55,9 @@ test("hidden AI content collapses empty Google layout wrappers without hiding ne
   assert.match(contentScript, /child\.hasAttribute\(COLLAPSED_LAYOUT_ATTRIBUTE\)\) \{/);
   assert.match(contentScript, /hasRenderableLayoutContent\(child, depth \+ 1\)/);
   assert.match(contentScript, /function isVisibleLayoutElement\(/);
+  assert.match(contentScript, /insideCollapsedLayout = false/);
+  assert.match(contentScript, /visibility is inherited/);
+  assert.match(contentScript, /hasRenderableLayoutContent\(child, depth \+ 1, true\)/);
   assert.match(contentScript, /aria-hidden/);
   assert.match(contentScript, /data-hide-gemini-empty-layout/);
   assert.match(contentHideStyles, /\[data-hide-gemini-empty-layout="true"\]/);

@@ -254,7 +254,14 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     // Exercise Google Search independently from Gmail and verify the AI answer's
     // empty fixed-height slot is removed without hiding the first organic result.
     await popup.locator("#service-search").check();
-    await context.route("https://www.google.com/search**", (route) => route.fulfill({
+    await popup.waitForFunction(() => new Promise((resolve) => {
+      chrome.storage.sync.get("hideGeminiSettings", (stored) => {
+        const saved = stored && stored.hideGeminiSettings;
+        resolve(Boolean(saved && saved.services && saved.services.search === true &&
+          saved.features && saved.features.overview === true));
+      });
+    }), { timeout: 10000 });
+    await context.route(/^https:\/\/www\.google\.com\/search/, (route) => route.fulfill({
       status: 200,
       contentType: "text/html",
       body: "<!doctype html><html lang=\"en\"><head><title>Local Google Search fixture</title></head><body>" +

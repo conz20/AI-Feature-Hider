@@ -130,43 +130,48 @@
     else document.documentElement.removeAttribute(HIDDEN_PAGE_ATTRIBUTE);
   }
 
-  function isVisibleLayoutElement(element) {
+  function isVisibleLayoutElement(element, insideCollapsedLayout = false) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE ||
         element.hidden || element.getAttribute("aria-hidden") === "true") return false;
     if (typeof globalThis.getComputedStyle !== "function") return true;
     try {
       const style = globalThis.getComputedStyle(element);
-      return style.display !== "none" && style.visibility !== "hidden" &&
-        style.visibility !== "collapse" && Number(style.opacity) !== 0;
+      // visibility is inherited. When inspecting descendants of one of our
+      // collapsed wrappers, ignore that inherited value while still excluding
+      // elements that are themselves display:none or fully transparent.
+      return style.display !== "none" &&
+        (insideCollapsedLayout || (style.visibility !== "hidden" && style.visibility !== "collapse")) &&
+        Number(style.opacity) !== 0;
     } catch { return true; }
   }
 
-  function hasRenderableLayoutContent(element, depth = 0) {
+  function hasRenderableLayoutContent(element, depth = 0, insideCollapsedLayout = false) {
     if (depth >= 8) return true;
     if (!element || (element.nodeType !== Node.ELEMENT_NODE &&
         element.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return false;
     if (element.nodeType === Node.ELEMENT_NODE && element.hasAttribute(HIDDEN_ATTRIBUTE)) return false;
+
+    const inspectCollapsedDescendants = insideCollapsedLayout ||
+      (element.nodeType === Node.ELEMENT_NODE && element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE));
     if (element.nodeType === Node.ELEMENT_NODE &&
         !element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE) &&
-        !isVisibleLayoutElement(element)) return false;
+        !isVisibleLayoutElement(element, insideCollapsedLayout)) return false;
 
     for (const child of Array.from(element.childNodes || [])) {
       if (child.nodeType === Node.TEXT_NODE) {
         const visibleText = (child.textContent || "")
-          .replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
+          .replace(/[\u200B-\u200D\uFEFF]/g, "")
           .trim();
         if (visibleText) return true;
         continue;
       }
       if (child.nodeType !== Node.ELEMENT_NODE) continue;
       if (child.hasAttribute(HIDDEN_ATTRIBUTE)) continue;
-      // A collapsed child may have gained ordinary content since it was hidden.
-      // Inspect its descendants before deciding whether this ancestor is empty.
       if (child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
-        if (hasRenderableLayoutContent(child, depth + 1)) return true;
+        if (hasRenderableLayoutContent(child, depth + 1, true)) return true;
         continue;
       }
-      if (!isVisibleLayoutElement(child)) continue;
+      if (!isVisibleLayoutElement(child, inspectCollapsedDescendants)) continue;
 
       const tagName = String(child.tagName || "").toLowerCase();
       if (tagName === "script" || tagName === "style" || tagName === "template") continue;
@@ -176,7 +181,7 @@
           role === "combobox" || role === "listbox" || role === "checkbox" ||
           role === "switch" || role === "menuitem") return true;
       if (child.shadowRoot || tagName.includes("-")) return true;
-      if (hasRenderableLayoutContent(child, depth + 1)) return true;
+      if (hasRenderableLayoutContent(child, depth + 1, inspectCollapsedDescendants)) return true;
     }
     return false;
   }
