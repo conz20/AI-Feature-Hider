@@ -54,6 +54,15 @@ test("redirects direct Google AI Mode routes to normal Search while preserving t
     ),
     "https://www.google.com.au/search?q=how+engines+work&hl=en"
   );
+  assert.equal(
+    getClassicSearchRedirect(
+      "https://www.google.com.au/search?q=how+engines+work&udm=50&hl=en",
+      context,
+      { features: { aimode: true }, searchMode: "web" },
+      matcher
+    ),
+    "https://www.google.com.au/search?q=how+engines+work&hl=en&udm=14"
+  );
 });
 
 test("does not redirect AI Mode routes when the user has disabled that feature or paused hiding", () => {
