@@ -274,6 +274,9 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       "<section id=\"normal-video-result\" role=\"region\"><h2>Videos</h2><p>Ordinary video result.</p></section>" +
       "<section id=\"sponsored-result\" role=\"region\"><h2>Sponsored</h2><p>Ordinary sponsored listing.</p></section>" +
       "<div id=\"first-organic-result\" class=\"MjjYud\"><h3>Mercedes-Benz history</h3><p>Ordinary search result.</p></div>" +
+      "<div id=\"mid-ai-slot\" style=\"min-height:260px;height:260px;padding:16px;background:#eee\"><section id=\"mid-ai-overview\" role=\"region\"><h2>AI Overview</h2><p>A second AI-generated overview inserted below an ordinary result.</p></section></div>" +
+      "<div id=\"second-organic-result\" class=\"MjjYud\"><h3>Mercedes-Benz founders</h3><p>Another ordinary search result that must remain visible.</p></div>" +
+      "<section id=\"ai-mode-reply\" role=\"region\"><h2>AI Mode reply for this search</h2><p>A generated conversational answer.</p></section>" +
       "</main></body></html>";
     let googleSearchFixtureServed = false;
     const googleSearch = await context.newPage();
@@ -320,6 +323,14 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         "An AI Mode tab must also be hidden when its URL identifies it but its label is translated.");
       assert.equal(await googleSearch.locator("#ai-organized-results").isVisible(), false,
         "Google's newer AI-organized result section must be hidden.");
+      assert.equal(await googleSearch.locator("#mid-ai-overview").isVisible(), false,
+        "A second AI Overview appearing below the first organic result must also be hidden.");
+      assert.equal(await googleSearch.locator("#mid-ai-slot").evaluate((element) => getComputedStyle(element).display), "none",
+        "The mid-page AI Overview's empty slot must be collapsed.");
+      assert.equal(await googleSearch.locator("#second-organic-result").isVisible(), true,
+        "An ordinary result following a mid-page AI Overview must stay visible.");
+      assert.equal(await googleSearch.locator("#ai-mode-reply").isVisible(), false,
+        "An AI Mode reply panel must also be hidden on the normal Search page.");
       const emptyOrganizedSlot = await googleSearch.locator("#ai-organized-slot").evaluate((element) => ({
         display: getComputedStyle(element).display,
         height: element.getBoundingClientRect().height
@@ -328,7 +339,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         "The empty AI-organized results slot must be removed from the layout.");
       assert.equal(emptyOrganizedSlot.height, 0,
         "AI-organized content must not leave a blank gap in Google Search.");
-      for (const selector of ["#images-tab", "#people-also-ask", "#normal-video-result", "#sponsored-result", "#first-organic-result"]) {
+      for (const selector of ["#images-tab", "#people-also-ask", "#normal-video-result", "#sponsored-result", "#first-organic-result", "#second-organic-result"]) {
         assert.equal(await googleSearch.locator(selector).isVisible(), true,
           "Ordinary Google Search content must remain visible: " + selector);
       }
