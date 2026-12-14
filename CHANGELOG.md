@@ -5,6 +5,10 @@
 - Recognise the Google Docs **Describe your change** prompt bar under the existing bottom-bar feature switch.
 - Add regression tests proving each control hides by default and is restored when its own feature switch is disabled.
 - Preserve all existing services, feature settings, limited host matching and local-only operation.
+- Recognise Google's newer **Organized with AI** Search layout and hide it with the existing Search AI Overview switch.
+- Detect AI Overviews using Google's Search result marker as well as English and common translated headings; detect AI Mode links by same-domain destination rather than English labels alone.
+- Return direct AI Mode routes to normal Search when AI Mode hiding is enabled, preserving the search query, Search service switch, pause state and optional Web results-only preference.
+- Add Chrome browser regression coverage for dynamically inserted AI results, blank-layout cleanup and preservation of ordinary links, Images, People also ask, videos and sponsored listings.
 
 ## 1.6.3 - Correct product artwork, persistent dropdowns and tighter Search cleanup
 

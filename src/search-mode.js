@@ -31,6 +31,33 @@
     return true;
   }
 
+
+  function getClassicSearchRedirect(pageUrl, pageContext, settings, matcher) {
+    if (!settings || settings.paused === true ||
+        (settings.services && settings.services.search === false) ||
+        (settings.features && settings.features.aimode === false) ||
+        !matcher || typeof matcher.serviceFor !== "function" ||
+        matcher.serviceFor(pageContext) !== "search") return null;
+
+    let page;
+    try {
+      page = new URL(pageUrl);
+    } catch {
+      return null;
+    }
+
+    const contextHost = String(pageContext && pageContext.hostname || "").toLowerCase();
+    if (page.protocol !== "https:" || page.hostname.toLowerCase() !== contextHost) return null;
+
+    const isAiModeRoute = page.searchParams.get("udm") === "50" || /^\/ai\/?$/.test(page.pathname);
+    if (!isAiModeRoute || !page.searchParams.get("q")?.trim()) return null;
+
+    page.pathname = "/search";
+    page.searchParams.delete("udm");
+    if (settings.searchMode === "web") page.searchParams.set("udm", "14");
+    return page.href;
+  }
+
   function installSearchModeListener(documentRef, getSettings, getPageContext, getPageUrl, matcher) {
     if (!documentRef || typeof documentRef.addEventListener !== "function") return null;
     const listener = (event) => {
@@ -47,7 +74,7 @@
     return listener;
   }
 
-  const api = Object.freeze({ applyGoogleWebFilter, installSearchModeListener });
+  const api = Object.freeze({ applyGoogleWebFilter, getClassicSearchRedirect, installSearchModeListener });
   root.AIFeatureHiderSearchMode = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);

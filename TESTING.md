@@ -22,6 +22,19 @@ The Manifest V3 service worker stores a tab-and-host attempt guard in `chrome.st
 
 Category-level Hide all controls apply to every product and AI feature inside their category. Product-level Hide all controls apply to every feature inside that product. Individual feature switches remain independently usable; changing one updates both parent controls to their correct all-hidden, all-visible or mixed state. The existing service and individual feature switches remain authoritative. Turning one feature off restores only that feature; turning it back on hides it live. Ordinary Search results and normal actions must remain visible. Automated tests cover these rules with local fixture pages, not live Google accounts.
 
+## Google Search AI result coverage
+
+The Search regression fixtures run on Google Search hostnames and verify these independent behaviours:
+
+- Hide AI Overviews by known Search result markers and recognised headings, including common translated headings.
+- Hide the **Organized with AI** topic-group layout through the existing Search AI Overview switch.
+- Hide AI Mode tabs using their same-domain destination URL (the AI Mode Search parameter or the dedicated AI route), including icon-only and translated-label links.
+- When AI Mode hiding is enabled, return direct AI Mode URLs to ordinary Search while retaining the original query. Respect the Search service switch, the AI Mode switch and Pause hiding. Preserve the optional Web results-only mode when it is enabled.
+- Re-scan AI result content inserted after the initial page load and collapse empty wrappers after the content is hidden.
+- Keep ordinary search links, Images, People also ask, video results and sponsored listings visible in the normal Search mode.
+
+These checks use local synthetic Search pages in the automated browser tests. They do not sign in to Google or replace a manual check on live Google Search pages. The optional **Web results only** setting is separate: it uses Google's own Web filter and may omit images, videos, shopping and other rich result types.
+
 ## Popup and preference checks
 
 1. Open the extension popup from the browser toolbar.

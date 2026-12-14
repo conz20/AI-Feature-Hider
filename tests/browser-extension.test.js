@@ -264,10 +264,15 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     const googleSearchFixtureHtml =
       "<!doctype html><html lang=\"en\"><head><title>Local Google Search fixture</title></head><body>" +
       "<header id=\"search-header\">Search results</header>" +
+      "<nav id=\"search-tabs\"><a id=\"ai-mode-tab\" href=\"/ai?q=example\">Mode IA</a><a id=\"ai-mode-udm-tab\" href=\"/search?q=example&amp;udm=50\">Mode IA</a><a id=\"images-tab\" href=\"/search?tbm=isch\">Images</a></nav>" +
       "<main id=\"rso\">" +
       "<div id=\"search-ai-slot\" class=\"MjjYud\" style=\"min-height:360px;height:360px;padding:24px;background:#eee\">" +
       "<div class=\"AI-overview-shell\"><section id=\"google-ai-overview\"><h2>AI Overview</h2><p>AI-generated answer.</p></section>" +
       "<div aria-hidden=\"true\" class=\"ai-placeholder\" style=\"height:280px\">&#8203;</div></div></div>" +
+      "<div id=\"ai-organized-slot\" style=\"min-height:260px;height:260px;padding:16px;background:#eee\"><section id=\"ai-organized-results\" role=\"region\"><h2>Organized with AI</h2><p>AI-generated topic groups for this search.</p></section></div>" +
+      "<section id=\"people-also-ask\" role=\"region\"><h2>People also ask</h2><p>How does this work?</p></section>" +
+      "<section id=\"normal-video-result\" role=\"region\"><h2>Videos</h2><p>Ordinary video result.</p></section>" +
+      "<section id=\"sponsored-result\" role=\"region\"><h2>Sponsored</h2><p>Ordinary sponsored listing.</p></section>" +
       "<div id=\"first-organic-result\" class=\"MjjYud\"><h3>Mercedes-Benz history</h3><p>Ordinary search result.</p></div>" +
       "</main></body></html>";
     let googleSearchFixtureServed = false;
@@ -309,10 +314,81 @@ test("loads the extension in the selected Chromium-based browser and verifies li
         "The empty Google Search AI Overview slot must be removed from the layout.");
       assert.equal(emptySearchSlot.height, 0,
         "Google Search must not retain a blank grey gap where the AI Overview used to sit.");
+      assert.equal(await googleSearch.locator("#ai-mode-tab").isVisible(), false,
+        "The AI Mode Search tab must be hidden.");
+      assert.equal(await googleSearch.locator("#ai-mode-udm-tab").isVisible(), false,
+        "An AI Mode tab must also be hidden when its URL identifies it but its label is translated.");
+      assert.equal(await googleSearch.locator("#ai-organized-results").isVisible(), false,
+        "Google's newer AI-organized result section must be hidden.");
+      const emptyOrganizedSlot = await googleSearch.locator("#ai-organized-slot").evaluate((element) => ({
+        display: getComputedStyle(element).display,
+        height: element.getBoundingClientRect().height
+      }));
+      assert.equal(emptyOrganizedSlot.display, "none",
+        "The empty AI-organized results slot must be removed from the layout.");
+      assert.equal(emptyOrganizedSlot.height, 0,
+        "AI-organized content must not leave a blank gap in Google Search.");
+      for (const selector of ["#images-tab", "#people-also-ask", "#normal-video-result", "#sponsored-result", "#first-organic-result"]) {
+        assert.equal(await googleSearch.locator(selector).isVisible(), true,
+          "Ordinary Google Search content must remain visible: " + selector);
+      }
+
+      // Google may insert a fresh AI result after the initial page scan.
+      await googleSearch.locator("#rso").evaluate((root) => {
+        const wrapper = document.createElement("div");
+        wrapper.id = "late-ai-overview-slot";
+        wrapper.style.height = "180px";
+        wrapper.innerHTML = "<section id='late-ai-overview' role='region'><h2>AI Overview</h2><p>Late generated answer.</p></section>";
+        root.insertBefore(wrapper, document.querySelector("#first-organic-result"));
+      });
+      await googleSearch.waitForFunction(() =>
+        document.querySelector("#late-ai-overview")?.getAttribute("data-hide-gemini-google-workspace") === "true"
+      );
+      assert.equal(await googleSearch.locator("#late-ai-overview-slot").evaluate((element) => getComputedStyle(element).display), "none",
+        "Dynamically inserted AI Overviews must be hidden and their empty slot collapsed.");
       assert.equal(await googleSearch.locator("#first-organic-result").isVisible(), true,
-        "The first ordinary search result must remain visible.");
+        "Dynamic AI removal must not hide the organic result that follows it.");
     }
     await googleSearch.close();
+
+    if (!isOpera) {
+      // Direct visits to AI Mode must return to the ordinary Search results page
+      // when the user has chosen to hide AI Mode.
+      const aiModeRoutePage = await context.newPage();
+      let aiModeRouteFixtureServed = false;
+      await aiModeRoutePage.route("**/*", async (route) => {
+        const requestUrl = new URL(route.request().url());
+        if (requestUrl.hostname === "www.google.com" &&
+            (requestUrl.pathname === "/search" || requestUrl.pathname === "/ai")) {
+          aiModeRouteFixtureServed = true;
+          await route.fulfill({ status: 200, contentType: "text/html", body: googleSearchFixtureHtml });
+          return;
+        }
+        await route.continue();
+      });
+
+      for (const routeUrl of [
+        "https://www.google.com/search?q=how+engines+work&udm=50",
+        "https://www.google.com/ai?q=how+engines+work"
+      ]) {
+        aiModeRouteFixtureServed = false;
+        await aiModeRoutePage.goto(routeUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
+        assert.equal(aiModeRouteFixtureServed, true,
+          "The direct AI Mode route fixture must be served before checking the fallback.");
+        await aiModeRoutePage.waitForFunction(() => {
+          const url = new URL(location.href);
+          return url.pathname === "/search" &&
+            url.searchParams.get("q") === "how engines work" &&
+            !url.searchParams.has("udm");
+        }, null, { timeout: 12000 });
+        const finalSearchUrl = new URL(aiModeRoutePage.url());
+        assert.equal(finalSearchUrl.pathname, "/search");
+        assert.equal(finalSearchUrl.searchParams.get("q"), "how engines work");
+        assert.equal(finalSearchUrl.searchParams.has("udm"), false,
+          "The AI Mode selector must be removed while preserving the original query.");
+      }
+      await aiModeRoutePage.close();
+    }
 
     await context.route("https://mail.google.com/**", (route) => route.fulfill({
       status: 200,
