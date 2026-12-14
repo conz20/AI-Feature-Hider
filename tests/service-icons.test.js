@@ -208,3 +208,20 @@ test("the extension documents all upstream icon sources and Google favicon usage
   assert.match(sourceText, /s2\/favicons/);
   assert.match(sourceText, /favicon-in-search/);
 });
+
+
+test("Google Photos and Google Ads use their recognisable multicolour product marks", () => {
+  const iconDirectory = path.join(root, "assets", "service-icons");
+  const photos = fs.readFileSync(path.join(iconDirectory, "photos.svg"), "utf8");
+  const ads = fs.readFileSync(path.join(iconDirectory, "ads.svg"), "utf8");
+  for (const colour of ["#EA4335", "#FBBC04", "#34A853", "#4285F4"]) {
+    assert.ok(photos.includes(colour), "Google Photos is missing brand colour " + colour);
+  }
+  assert.match(photos, /viewBox="0 0 24 24"/);
+  assert.equal((photos.match(/<path\b/g) || []).length, 4);
+  for (const colour of ["#4285F4", "#FBBC04", "#34A853"]) {
+    assert.ok(ads.includes(colour), "Google Ads is missing brand colour " + colour);
+  }
+  assert.match(ads, /stroke-linecap="round"/);
+  assert.match(ads, /<circle\b/);
+});

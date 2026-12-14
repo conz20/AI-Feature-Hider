@@ -148,6 +148,7 @@ const GROUPS = [
 ];
 
 const KEY = "hideGeminiSettings";
+const UI_STATE_KEY = "aiFeatureHiderUiState";
 const SERVICE_LIST = [
   ["search", "Google Search", "Control all AI hiding on Search."],
   ["shopping", "Google Shopping", "Control AI virtual try-on and other Google Shopping AI features."],
@@ -565,7 +566,47 @@ function setCategoryHidden(category, checked) {
 }
 
 const FEATURE_ITEMS = new Map(GROUPS.flatMap(([, items]) => items.map((item) => [item[0], item])));
-const collapsedProducts = new Set();
+const productGroupIds = new Set(["shared", ...serviceIds]);
+let openProductId = null;
+function applyDropdownState() {
+  for (const group of serviceList.querySelectorAll(".product-group")) {
+    const id = group.id.startsWith("product-") ? group.id.slice("product-".length) : "";
+    const dropdown = group.querySelector(".product-options-toggle");
+    const content = group.querySelector(".product-options-content");
+    const isOpen = id === openProductId;
+    if (dropdown) dropdown.setAttribute("aria-expanded", String(isOpen));
+    if (content) content.hidden = !isOpen;
+  }
+}
+function loadUiState(callback) {
+  const uiStorage = globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.local;
+  if (!uiStorage || typeof uiStorage.get !== "function") { callback(); return; }
+  uiStorage.get(UI_STATE_KEY, (stored) => {
+    const chromeApi = globalThis.chrome;
+    if (!(chromeApi && chromeApi.runtime && chromeApi.runtime.lastError)) {
+      const saved = stored && stored[UI_STATE_KEY];
+      const candidate = saved && typeof saved.openProductId === "string" ? saved.openProductId : null;
+      openProductId = candidate && productGroupIds.has(candidate) ? candidate : null;
+    }
+    callback();
+  });
+}
+function saveUiState() {
+  const uiStorage = globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.local;
+  if (!uiStorage || typeof uiStorage.set !== "function") return;
+  uiStorage.set({ [UI_STATE_KEY]: { openProductId } }, () => {
+    void (globalThis.chrome && globalThis.chrome.runtime && globalThis.chrome.runtime.lastError);
+  });
+}
+if (globalThis.chrome && globalThis.chrome.storage && globalThis.chrome.storage.onChanged) {
+  globalThis.chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local" || !changes[UI_STATE_KEY]) return;
+    const saved = changes[UI_STATE_KEY].newValue;
+    const candidate = saved && typeof saved.openProductId === "string" ? saved.openProductId : null;
+    openProductId = candidate && productGroupIds.has(candidate) ? candidate : null;
+    applyDropdownState();
+  });
+}
 
 function makeSwitch(id, checked, accessibleLabel, onChange) {
   const wrap = document.createElement("label");
@@ -669,7 +710,7 @@ function renderProductGroup(id, label, description, featureIdsForProduct, isShar
   dropdown.type = "button";
   dropdown.className = "product-options-toggle";
   dropdown.id = contentId + "-toggle";
-  dropdown.setAttribute("aria-expanded", String(!collapsedProducts.has(id)));
+  dropdown.setAttribute("aria-expanded", String(openProductId === id));
   dropdown.setAttribute("aria-controls", contentId);
   const dropdownLabel = document.createElement("span");
   dropdownLabel.className = "product-options-label";
@@ -688,7 +729,7 @@ function renderProductGroup(id, label, description, featureIdsForProduct, isShar
   content.id = contentId;
   content.setAttribute("role", "group");
   content.setAttribute("aria-labelledby", dropdown.id);
-  content.hidden = collapsedProducts.has(id);
+  content.hidden = openProductId !== id;
   if (featureIdsForProduct.length) {
     renderFeatureRows(content, featureIdsForProduct, isShared ? null : id);
   } else {
@@ -698,11 +739,9 @@ function renderProductGroup(id, label, description, featureIdsForProduct, isShar
     content.append(empty);
   }
   dropdown.addEventListener("click", () => {
-    const willCollapse = dropdown.getAttribute("aria-expanded") === "true";
-    dropdown.setAttribute("aria-expanded", String(!willCollapse));
-    content.hidden = willCollapse;
-    if (willCollapse) collapsedProducts.add(id);
-    else collapsedProducts.delete(id);
+    openProductId = openProductId === id ? null : id;
+    applyDropdownState();
+    saveUiState();
   });
   group.append(dropdown, content);
   target.append(group);
@@ -803,16 +842,16 @@ if (storageSelection && chrome.storage && chrome.storage.onChanged) {
 }
 if (!storageSelection) {
   status.textContent = "Settings storage is unavailable.";
-  render();
+  loadUiState(render);
 } else {
   storageSelection.area.get(KEY, (stored) => {
     if (chrome.runtime && chrome.runtime.lastError) {
       status.textContent = "Could not load settings.";
+      loadUiState(render);
       return;
     }
     const migrated = applyStoredSettings(stored[KEY] || {});
     status.textContent = "";
-    render();
-    if (migrated) save();
+    loadUiState(() => { render(); if (migrated) save(); });
   });
 }

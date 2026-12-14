@@ -1,3 +1,11 @@
+## 1.6.3 - Correct product artwork, persistent dropdowns and tighter Search cleanup
+
+- Replace the single-blue Google Photos and Google Ads icons with recognisable full-colour product marks; audit the remaining bundled icons and keep their existing product-specific artwork.
+- Make product-option dropdowns closed by default and behave as a single-open accordion. Remember the one selected open product in local extension storage so open and closed states survive closing and reopening the toolbar popup.
+- Improve empty-layout detection so invisible and aria-hidden placeholder content does not keep an otherwise empty AI result wrapper on the page.
+- Add browser regression coverage for the Search AI Overview reserved-space gap, preserved organic results, single-open dropdown behaviour, and dropdown state persistence.
+- Preserve all existing service switches, individual AI feature switches, shared Workspace controls, product settings and the separate full settings page.
+
 ## 1.6.2 - Complete toolbar settings and full-page scrolling
 
 - Make the entire toolbar popup scroll as one continuous page from the heading and global controls through every service category, product switch, individual AI feature and footer.

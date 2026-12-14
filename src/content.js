@@ -130,34 +130,43 @@
     else document.documentElement.removeAttribute(HIDDEN_PAGE_ATTRIBUTE);
   }
 
+  function isVisibleLayoutElement(element) {
+    if (!element || element.nodeType !== Node.ELEMENT_NODE ||
+        element.hidden || element.getAttribute("aria-hidden") === "true") return false;
+    if (typeof globalThis.getComputedStyle !== "function") return true;
+    try {
+      const style = globalThis.getComputedStyle(element);
+      return style.display !== "none" && style.visibility !== "hidden" &&
+        style.visibility !== "collapse" && Number(style.opacity) !== 0;
+    } catch { return true; }
+  }
+
   function hasRenderableLayoutContent(element, depth = 0) {
-    // Treat deeply nested or unknown layouts as meaningful rather than hiding
-    // a large container after an unbounded recursive walk.
     if (depth >= 8) return true;
     if (!element || (element.nodeType !== Node.ELEMENT_NODE &&
         element.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return false;
+    if (element.nodeType === Node.ELEMENT_NODE && element.hasAttribute(HIDDEN_ATTRIBUTE)) return false;
     if (element.nodeType === Node.ELEMENT_NODE &&
-        element.hasAttribute(HIDDEN_ATTRIBUTE)) return false;
-    // The wrapper currently being inspected may itself have the collapse
-    // marker; its children still need inspection so it can be reopened.
-    // Nested collapsed children are skipped in the loop below.
+        !element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE) &&
+        !isVisibleLayoutElement(element)) return false;
 
     for (const child of Array.from(element.childNodes || [])) {
-      if (child.nodeType === Node.TEXT_NODE && (child.textContent || "").trim()) return true;
+      if (child.nodeType === Node.TEXT_NODE) {
+        if ((child.textContent || "").trim()) return true;
+        continue;
+      }
       if (child.nodeType !== Node.ELEMENT_NODE) continue;
       if (child.hasAttribute(HIDDEN_ATTRIBUTE) ||
-          child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) continue;
+          child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE) ||
+          !isVisibleLayoutElement(child)) continue;
 
       const tagName = String(child.tagName || "").toLowerCase();
       if (tagName === "script" || tagName === "style" || tagName === "template") continue;
       if (VISIBLE_LAYOUT_LEAF_TAGS.has(tagName)) return true;
-
       const role = String(child.getAttribute("role") || "").toLowerCase();
       if (role === "button" || role === "link" || role === "textbox" ||
           role === "combobox" || role === "listbox" || role === "checkbox" ||
           role === "switch" || role === "menuitem") return true;
-      // Do not collapse a custom component whose visible content is inside
-      // Shadow DOM that this light-DOM walk cannot safely inspect.
       if (child.shadowRoot || tagName.includes("-")) return true;
       if (hasRenderableLayoutContent(child, depth + 1)) return true;
     }
@@ -173,7 +182,7 @@
       current = current.parentElement;
     }
 
-    for (let depth = 0; current && depth < 6; depth += 1, current = current.parentElement) {
+    for (let depth = 0; current && depth < 10; depth += 1, current = current.parentElement) {
       const tagName = String(current.tagName || "").toLowerCase();
       if (!COLLAPSIBLE_LAYOUT_TAGS.has(tagName)) break;
 

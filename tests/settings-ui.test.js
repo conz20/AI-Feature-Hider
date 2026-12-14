@@ -52,6 +52,8 @@ test("toolbar popup scrolls as one complete, readable settings page", () => {
 test("hidden AI content collapses empty Google layout wrappers without hiding neighbouring results", () => {
   const contentScript = fs.readFileSync(path.join(root, "src", "content.js"), "utf8");
   assert.match(contentScript, /function collapseEmptyAiLayoutAncestors\(/);
+  assert.match(contentScript, /function isVisibleLayoutElement\(/);
+  assert.match(contentScript, /aria-hidden/);
   assert.match(contentScript, /data-hide-gemini-empty-layout/);
   assert.match(contentHideStyles, /\[data-hide-gemini-empty-layout="true"\]/);
   assert.match(contentScript, /layoutRootsToRefresh/);
@@ -121,11 +123,20 @@ test("the popup and full settings page share the same product renderer and setti
   assert.match(optionsStyles, /main\{[^}]*height:auto;[^}]*display:block;/);
 });
 
-test("product dropdowns start expanded and remain keyboard-operable", () => {
-  assert.match(script, /const collapsedProducts = new Set\(\)/);
-  assert.match(script, /dropdown\.setAttribute\("aria-expanded", String\(!collapsedProducts\.has\(id\)\)\)/);
-  assert.match(script, /content\.hidden = collapsedProducts\.has\(id\)/);
-  assert.match(script, /dropdown\.addEventListener\("click"/);
+test("product dropdowns start closed, allow one open product, and persist the chosen state", () => {
+  assert.match(script, /const UI_STATE_KEY = "aiFeatureHiderUiState"/);
+  assert.match(script, /let openProductId = null/);
+  assert.match(script, /const productGroupIds = new Set\(\["shared", \.\.\.serviceIds\]\)/);
+  assert.match(script, /function applyDropdownState\(\)/);
+  assert.match(script, /function loadUiState\(callback\)/);
+  assert.match(script, /function saveUiState\(\)/);
+  assert.match(script, /storage\.local/);
+  assert.match(script, /openProductId = openProductId === id \? null : id/);
+  assert.match(script, /dropdown\.setAttribute\("aria-expanded", String\(openProductId === id\)\)/);
+  assert.match(script, /content\.hidden = openProductId !== id/);
+  assert.match(script, /saveUiState\(\)/);
+  assert.match(script, /uiStorage\.get\(UI_STATE_KEY/);
+  assert.match(script, /uiStorage\.set\(\{ \[UI_STATE_KEY\]: \{ openProductId \} \}/);
 });
 
 test("all 48 services and shared Workspace controls have an image mapping", () => {
