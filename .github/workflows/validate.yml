@@ -51,7 +51,6 @@ jobs:
           node --check tests/content-performance.test.js
           node --check tests/reload-fallback.test.js
           node --check tests/settings-ui.test.js
-          node --check tests/vivaldi-extension.test.js
           node --check tests/documentation.test.js
           node --check scripts/write-checksum.js
           node --check scripts/capture-store-assets.js
@@ -74,12 +73,12 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-  # Run the six-browser matrix for review-ready PRs, main pushes and intentional manual runs.
-  # This keeps post-merge UI and packaging changes covered by the same browser checks.
+  # Verify the single supported installation target: Google Chrome desktop.
+  # No other browser packages are installed by this workflow.
   browser-matrix:
     needs: validate
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.draft == false)
-    name: ${{ matrix.browser.name }} extension compatibility
+    name: ${{ matrix.browser.name }} extension verification
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -89,21 +88,6 @@ jobs:
           - id: chrome
             name: Google Chrome
             executable: google-chrome
-          - id: edge
-            name: Microsoft Edge
-            executable: microsoft-edge
-          - id: brave
-            name: Brave
-            executable: brave-browser
-          - id: vivaldi
-            name: Vivaldi
-            executable: vivaldi
-          - id: opera-one
-            name: Opera One
-            executable: opera
-          - id: opera-gx
-            name: Opera GX
-            executable: opera-gx
     steps:
       - name: Check out this repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -136,15 +120,9 @@ jobs:
           unzip -q "$archive" -d dist/unpacked
 
       - name: Install pinned Playwright
-        if: matrix.browser.id != 'vivaldi'
         run: npm install --no-save --no-package-lock playwright@1.66.0
 
-      - name: Install pinned Puppeteer for Vivaldi
-        if: matrix.browser.id == 'vivaldi'
-        run: npm install --no-save --no-package-lock puppeteer-core@26.1.0
-
       - name: Install Chrome for Testing
-        if: matrix.browser.id == 'chrome'
         run: |
           readarray -t chrome_info < <(
             curl --http1.1 -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
@@ -162,35 +140,15 @@ jobs:
           echo "BROWSER_LABEL=Google Chrome for Testing $chrome_version" >> "$GITHUB_ENV"
           "$executable_path" --version
 
-      - name: Record browser executable and version
-        if: matrix.browser.id != 'chrome'
-        env:
-          BROWSER_EXECUTABLE: ${{ matrix.browser.executable }}
-          BROWSER_LABEL: ${{ matrix.browser.name }}
-        run: |
-          executable_path="$(command -v "$BROWSER_EXECUTABLE")"
-          test -x "$executable_path"
-          echo "BROWSER_EXECUTABLE_PATH=$executable_path" >> "$GITHUB_ENV"
-          echo "BROWSER_LABEL=$BROWSER_LABEL" >> "$GITHUB_ENV"
-          "$executable_path" --version
-
-      - name: Test the extension in the installed browser
-        if: matrix.browser.id != 'vivaldi'
+      - name: Test the extension in Google Chrome
         env:
           RUN_BROWSER_E2E: "1"
           BROWSER_ID: ${{ matrix.browser.id }}
           EXTENSION_PATH: dist/unpacked
           BROWSER_HEADLESS: "0"
-          CAPTURE_STORE_SCREENSHOTS: ${{ matrix.browser.id == 'chrome' && '1' || '0' }}
+          CAPTURE_STORE_SCREENSHOTS: "1"
           STORE_SCREENSHOT_DIR: dist/store-screenshots
         run: dbus-run-session -- xvfb-run -a node --test tests/browser-extension.test.js
-
-      - name: Test the extension in Vivaldi
-        if: matrix.browser.id == 'vivaldi'
-        env:
-          RUN_VIVALDI_E2E: "1"
-          EXTENSION_PATH: dist/unpacked
-        run: dbus-run-session -- xvfb-run -a node --test tests/vivaldi-extension.test.js
 
       - name: Render the required Chrome Web Store promotional image
         if: matrix.browser.id == 'chrome'
