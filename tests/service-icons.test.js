@@ -210,18 +210,25 @@ test("the extension documents all upstream icon sources and Google favicon usage
 });
 
 
-test("Google Photos and Google Ads use their recognisable multicolour product marks", () => {
+test("Google Photos and Google Ads use the bundled full-colour CC0 brand artwork", () => {
   const iconDirectory = path.join(root, "assets", "service-icons");
   const photos = fs.readFileSync(path.join(iconDirectory, "photos.svg"), "utf8");
   const ads = fs.readFileSync(path.join(iconDirectory, "ads.svg"), "utf8");
-  for (const colour of ["#EA4335", "#FBBC04", "#34A853", "#4285F4"]) {
-    assert.ok(photos.includes(colour), "Google Photos is missing brand colour " + colour);
+
+  assert.match(photos, /<title>Google Photos/);
+  assert.equal((photos.match(/<path\b/g) || []).length, 4,
+    "Google Photos should retain its four rounded pinwheel petals.");
+  assert.equal((photos.match(/<radialGradient\b/g) || []).length, 4,
+    "Google Photos should retain the four multicolour gradient treatments.");
+  for (const colour of ["#7acaff", "#00b054", "#fded1c", "#feca01", "#ff81d0", "#ff4041", "#aaa7ff", "#2f89ff"]) {
+    assert.ok(photos.includes(colour), "Google Photos is missing a gradient colour: " + colour);
   }
-  assert.match(photos, /viewBox="0 0 24 24"/);
-  assert.equal((photos.match(/<path\b/g) || []).length, 4);
-  for (const colour of ["#4285F4", "#FBBC04", "#34A853"]) {
+
+  assert.equal((ads.match(/<path\b/g) || []).length, 2,
+    "Google Ads must retain both ribbon segments.");
+  assert.equal((ads.match(/<ellipse\b/g) || []).length, 1,
+    "Google Ads must retain its green circular base.");
+  for (const colour of ["#FBBC04", "#4285F4", "#34A853"]) {
     assert.ok(ads.includes(colour), "Google Ads is missing brand colour " + colour);
   }
-  assert.match(ads, /stroke-linecap="round"/);
-  assert.match(ads, /<circle\b/);
 });
