@@ -121,8 +121,15 @@ test("recognises localized and icon-only AI Mode tabs from Google's udm=50 desti
     attributes: { href: "/search?q=cats&udm=50" },
     textContent: ""
   });
+  const localizedRouteTab = makeElement({
+    tagName: "A",
+    attributes: { href: "/ai?q=cats" },
+    textContent: "Mode IA"
+  });
   assert.equal(matcher.shouldHideElement(localizedTab, search), true);
   assert.equal(matcher.shouldHideElement(iconOnlyTab, search), true);
+  assert.equal(matcher.shouldHideElement(localizedRouteTab, search), true,
+    "A localized AI Mode link to Google's /ai route must be detected by URL.");
   assert.equal(matcher.shouldHideElement(localizedTab, search, {
     features: { aimode: false, otherAI: true }
   }), false);
