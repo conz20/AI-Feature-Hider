@@ -2,6 +2,18 @@
 
 A free, independent Manifest V3 browser extension for use with Google Workspace™ and other supported Google services. All built-in product, category and individual-feature controls are included at no cost; there is no paid tier, subscription, trial, account, activation key or payment. AI Feature Hider hides visible Gemini™ controls and selected clearly labelled AI panels. The proposed Chrome Web Store title is **AI Feature Hider for Google Workspace™**. It is not made, approved or sponsored by Google.
 
+## Google Chrome installation package and checksum
+
+This hand-off is for **Google Chrome only**. The latest validated Chrome Web Store upload package is available from [GitHub Actions run #913](https://github.com/conz20/AI-Feature-Hider/actions/runs/49191604143), under the artifact named **ai-feature-hider-chrome-web-store-package**. Download and extract that artifact; it contains the extension ZIP (**ai-feature-hider-1.6.4.zip**) and its matching **SHA256SUMS.txt** checksum file.
+
+**Verify the extension ZIP before uploading it:**
+- **macOS / Linux:** open Terminal in the extracted artifact folder and run `shasum -a 256 -c SHA256SUMS.txt`.
+- **Windows:** run `certutil -hashfile ai-feature-hider-1.6.4.zip SHA256` in Command Prompt, then compare the printed hash with the first value in `SHA256SUMS.txt`.
+
+Continue only if the checksum matches. Upload **the inner extension ZIP only** to the Chrome Web Store Developer Dashboard; do not upload the outer GitHub Actions artifact ZIP or the checksum text file. The checksum verifies package integrity; it does not change or repair extension behaviour.
+
+The Chrome Web Store listing has not yet been submitted or approved. Until it is published, this artifact is a verified upload package, not a live Chrome Web Store installation link.
+
 The only planned store listing is the **Google Chrome Web Store**. No separate extension-store listings are planned. See [STORE_LISTING.md](STORE_LISTING.md) for the prepared listing draft.
 
 This repository is completely independent. Its source code, issues, version history, settings, releases and maintenance stay in this repository alone.
