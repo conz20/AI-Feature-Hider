@@ -54,6 +54,7 @@
 
     page.pathname = "/search";
     page.searchParams.delete("udm");
+    if (settings.searchMode === "web") page.searchParams.set("udm", "14");
     return page.href;
   }
 
