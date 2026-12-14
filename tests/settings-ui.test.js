@@ -53,7 +53,7 @@ test("hidden AI content collapses empty Google layout wrappers without hiding ne
   const contentScript = fs.readFileSync(path.join(root, "src", "content.js"), "utf8");
   assert.match(contentScript, /function collapseEmptyAiLayoutAncestors\(/);
   assert.match(contentScript, /child\.hasAttribute\(COLLAPSED_LAYOUT_ATTRIBUTE\)\) \{/);
-  assert.match(contentScript, /hasRenderableLayoutContent\(child, depth \+ 1\)/);
+  assert.match(contentScript, /hasRenderableLayoutContent\(child, depth \+ 1, inspectCollapsedDescendants\)/);
   assert.match(contentScript, /function isVisibleLayoutElement\(/);
   assert.match(contentScript, /insideCollapsedLayout = false/);
   assert.match(contentScript, /visibility is inherited/);
