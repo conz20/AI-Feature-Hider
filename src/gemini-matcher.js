@@ -432,7 +432,7 @@
       const target = new URL(String(href), "https://" + host + "/");
       return target.protocol === "https:" &&
         target.hostname.toLowerCase().replace(/^www\./, "") === host &&
-        target.searchParams.get("udm") === "50";
+        (target.searchParams.get("udm") === "50" || /^\/ai\/?$/.test(target.pathname));
     } catch {
       return false;
     }
