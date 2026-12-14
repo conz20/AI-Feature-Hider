@@ -1,3 +1,12 @@
+## 1.6.2 - Complete toolbar settings and full-page scrolling
+
+- Make the entire toolbar popup scroll as one continuous page from the heading and global controls through every service category, product switch, individual AI feature and footer.
+- Remove the nested, constrained settings scroll area that could make the popup appear to stop before the remaining settings.
+- Keep all 48 product/service controls, all 89 individual AI feature switches, the shared Workspace controls and all 13 display categories in the toolbar popup. Individual product option groups remain expanded by default.
+- Retain the separate full settings page, existing settings storage, saved preferences, pause/resume control and Google Search mode.
+- Keep the 400-pixel readable popup width and use an explicit, high-contrast scrollbar; fit the popup within shorter browser viewports.
+- Add a regression test requiring whole-popup scrolling and normal document flow for the complete settings list.
+
 ## 1.6.1 - Readable settings and compact hidden AI layout
 
 - Widen the toolbar popup to 400×600 pixels and increase the size of service names, descriptions, product controls and feature labels.
