@@ -150,18 +150,22 @@ body.popup-view footer { font-size: 11px; }
 
 
 /* The toolbar popup is one continuous settings page.
-   Scroll the document itself so the heading, global controls, every product,
-   every individual AI option and the full-settings link are all reachable. */
-body.popup-view {
-  width: 400px;
-  min-width: 400px;
-  height: 600px;
-  max-height: min(600px, calc(100vh - 12px));
+   Chromium propagates a body's overflow to the document viewport, so make the
+   root element the explicit scroll container and keep body content flowing. */
+html {
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-gutter: stable;
+}
+
+body.popup-view {
+  width: 400px;
+  min-width: 400px;
+  height: 600px;
+  max-height: min(600px, calc(100vh - 12px));
+  overflow: visible;
 }
 
 body.popup-view main {
@@ -193,17 +197,17 @@ body.popup-view .settings-scroll {
   scrollbar-gutter: auto;
 }
 
-body.popup-view::-webkit-scrollbar {
+html::-webkit-scrollbar {
   width: 10px;
 }
 
-body.popup-view::-webkit-scrollbar-thumb {
+html::-webkit-scrollbar-thumb {
   background: #aeb7b2;
   border: 2px solid #fff;
   border-radius: 10px;
 }
 
-body.popup-view::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track {
   background: #f5f7f5;
 }
 
