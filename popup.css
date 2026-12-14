@@ -147,3 +147,79 @@ body.popup-view .search-mode-control select { min-height: 36px; font-size: 13px;
 body.popup-view .shortcut-hint { font-size: 11px; }
 body.popup-view .options-link { min-height: 38px; font-size: 13px; }
 body.popup-view footer { font-size: 11px; }
+
+
+/* The toolbar popup is one continuous settings page.
+   Chromium propagates a body's overflow to the document viewport, so make the
+   root element the explicit scroll container and keep body content flowing. */
+html {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+body.popup-view {
+  width: 400px;
+  min-width: 400px;
+  height: 600px;
+  max-height: min(600px, calc(100vh - 12px));
+  overflow: visible;
+}
+
+body.popup-view main {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  display: block;
+  padding: 14px 16px 18px;
+}
+
+body.popup-view header {
+  margin-bottom: 8px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #edf0ee;
+}
+
+body.popup-view .settings-scroll {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 0 2px 8px 0;
+  overscroll-behavior: auto;
+  touch-action: auto;
+  -webkit-overflow-scrolling: auto;
+  scrollbar-gutter: auto;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: #aeb7b2;
+  border: 2px solid #fff;
+  border-radius: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #f5f7f5;
+}
+
+body.popup-view .shortcut-hint {
+  margin: 6px 2px 4px;
+  padding: 7px 9px;
+  border: 1px solid #e7ece9;
+  border-radius: 7px;
+  background: #f8faf8;
+}
+
+body.popup-view .options-link {
+  margin-top: 10px;
+  min-height: 40px;
+}

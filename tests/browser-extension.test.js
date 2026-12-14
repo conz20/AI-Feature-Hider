@@ -75,39 +75,45 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       throw new Error("Extension popup did not load. url=" + popup.url() + " body=" + state, { cause: error });
     }
     console.log("[browser-test] popup-ready");
-    // Wait for asynchronous settings rendering before measuring the popup's scroll area.
-    diagnostic("waiting for stored settings and category/product/feature switches");
+    // Wait for asynchronous settings rendering, then verify the whole popup document scrolls.
+    diagnostic("waiting for stored settings and whole-popup scrolling");
     await popup.waitForFunction(() => {
-      const scroll = document.querySelector(".settings-scroll");
+      const page = document.scrollingElement;
       return document.querySelectorAll("#services input[id^=service-]").length === 48 &&
         document.querySelectorAll("#services input[id^=feature-]").length === 89 &&
         document.querySelectorAll("#services input[id^=category-hide-all-]").length === 13 &&
-        scroll && scroll.scrollHeight > scroll.clientHeight;
+        page && page.clientHeight > 0 && page.scrollHeight > page.clientHeight;
     }, null, { timeout: 15000 });
-    diagnostic("popup rendered all switches and scroll layout");
+    diagnostic("popup rendered all switches and a whole-page scrollbar");
     const popupLayout = await popup.evaluate(() => {
-      const scroll = document.querySelector(".settings-scroll");
+      const body = document.body;
+      const page = document.scrollingElement;
+      const settings = document.querySelector(".settings-scroll");
       return {
-        width: Math.round(document.body.getBoundingClientRect().width),
-        height: Math.round(document.body.getBoundingClientRect().height),
-        overflowY: getComputedStyle(scroll).overflowY,
-        scrollable: scroll.scrollHeight > scroll.clientHeight
+        width: Math.round(body.getBoundingClientRect().width),
+        height: Math.round(body.getBoundingClientRect().height),
+        overflowY: getComputedStyle(document.documentElement).overflowY,
+        pageScrollable: page.scrollHeight > page.clientHeight,
+        settingsOverflowY: getComputedStyle(settings).overflowY,
+        settingsOwnsScrollbar: settings.scrollHeight > settings.clientHeight
       };
     });
     assert.equal(popupLayout.width, 400, "Toolbar popup should be wide enough for readable labels and controls.");
     assert.equal(popupLayout.height, 600, "Toolbar popup should stay within the standard compact height.");
-    assert.equal(popupLayout.overflowY, "auto", "The settings list should scroll vertically.");
-    assert.equal(popupLayout.scrollable, true, "The settings list should contain its own scrollbar.");
+    assert.equal(popupLayout.overflowY, "auto", "The whole toolbar popup should scroll vertically.");
+    assert.equal(popupLayout.pageScrollable, true, "The complete popup page should contain the scrollbar.");
+    assert.equal(popupLayout.settingsOverflowY, "visible", "Settings must flow naturally inside the page, not be trapped in a nested scroll region.");
+    assert.equal(popupLayout.settingsOwnsScrollbar, false, "The settings list must not have a separate clipped scrollbar.");
     const popupScrollProof = await popup.evaluate(() => {
-      const scroll = document.querySelector(".settings-scroll");
-      scroll.scrollTop = scroll.scrollHeight;
-      const reachedBottom = scroll.scrollTop > 0 &&
-        scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1;
-      scroll.scrollTop = 0;
-      return { reachedBottom, returnedToTop: scroll.scrollTop === 0 };
+      const page = document.scrollingElement;
+      page.scrollTop = page.scrollHeight;
+      const reachedBottom = page.scrollTop > 0 &&
+        page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
+      page.scrollTop = 0;
+      return { reachedBottom, returnedToTop: page.scrollTop === 0 };
     });
-    assert.equal(popupScrollProof.reachedBottom, true, "The list must scroll all the way to its last setting.");
-    assert.equal(popupScrollProof.returnedToTop, true, "The list must scroll smoothly back to its first setting.");
+    assert.equal(popupScrollProof.reachedBottom, true, "The popup must scroll all the way to its last setting.");
+    assert.equal(popupScrollProof.returnedToTop, true, "The popup must scroll all the way back to the heading.");
     const serviceLabelSize = await popup.locator(".service .feature-copy label").first()
       .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
     assert.ok(serviceLabelSize >= 14, "Service labels should be comfortably readable.");
