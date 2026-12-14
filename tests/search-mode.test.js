@@ -57,7 +57,13 @@ test("redirects direct Google AI Mode routes to normal Search while preserving t
 });
 
 test("does not redirect AI Mode routes when the user has disabled that feature or paused hiding", () => {
-  const matcher = { serviceFor: () => "search" };
+  const matcher = {
+    serviceFor(context) {
+      return context && /^((www|images|shopping)\\.)?google\\.[a-z.]+$/i.test(context.hostname || "")
+        ? "search"
+        : null;
+    }
+  };
   const context = { hostname: "www.google.com", pathname: "/search" };
   const url = "https://www.google.com/search?q=cats&udm=50";
   assert.equal(getClassicSearchRedirect(url, context, { features: { aimode: false } }, matcher), null);
