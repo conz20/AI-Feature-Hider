@@ -34,6 +34,7 @@
 
   function getClassicSearchRedirect(pageUrl, pageContext, settings, matcher) {
     if (!settings || settings.paused === true ||
+        (settings.services && settings.services.search === false) ||
         (settings.features && settings.features.aimode === false) ||
         !matcher || typeof matcher.serviceFor !== "function" ||
         matcher.serviceFor(pageContext) !== "search") return null;
