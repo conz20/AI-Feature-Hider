@@ -50,6 +50,7 @@
     "aria-labelledby",
     "aria-describedby",
     "aria-description",
+    "data-async-type",
     "id",
     "title",
     "data-tooltip",
@@ -77,6 +78,8 @@
     '[role="dialog"]',
     '[role="alertdialog"]',
     '[role="complementary"]',
+    '[data-async-type="folsrch"]',
+    '[id^="folsrch"]',
     "section",
     "article",
     "aside",
@@ -95,6 +98,21 @@
   ].join(",");
 
   let settings = { globalGemini: true, services: {}, searchMode: "normal" };
+  function redirectAiModePage() {
+    const searchMode = globalThis.AIFeatureHiderSearchMode;
+    if (!searchMode || typeof searchMode.getClassicSearchRedirect !== "function" ||
+        !globalThis.location || typeof globalThis.location.replace !== "function") return false;
+    const redirectUrl = searchMode.getClassicSearchRedirect(
+      globalThis.location.href,
+      getPageContext(),
+      settings,
+      matcher
+    );
+    if (!redirectUrl || redirectUrl === globalThis.location.href) return false;
+    globalThis.location.replace(redirectUrl);
+    return true;
+  }
+
   if (globalThis.AIFeatureHiderSearchMode) {
     globalThis.AIFeatureHiderSearchMode.installSearchModeListener(
       document,
@@ -574,6 +592,7 @@
     if (!storageSelection) {
       settingsReady = true;
       updatePageVisibility();
+      if (redirectAiModePage()) return;
       rescanKnownRoots();
       return;
     }
@@ -581,6 +600,7 @@
       if (chrome.runtime && chrome.runtime.lastError) {
         settingsReady = true;
         updatePageVisibility();
+        if (redirectAiModePage()) return;
         rescanKnownRoots();
         return;
       }
@@ -592,6 +612,7 @@
       });
       settingsReady = true;
       updatePageVisibility();
+      if (redirectAiModePage()) return;
       rescanKnownRoots();
     });
   }
