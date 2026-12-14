@@ -6,6 +6,10 @@
 
 This document explains the licensing position of AI Feature Hider and identifies third-party materials documented in this repository. It is a project notice, not a substitute for the licence text supplied by each rights holder.
 
+## No software licence has been selected
+
+This file records the current licensing status. **It is a notice, not a software licence.** The project remains without an open-source software licence or other general reuse licence; do not describe it as open source or add a licence badge until the repository owner has selected and added an actual licence.
+
 ## 1. Project source code and original materials
 
 The AI Feature Hider source code, original project documentation, original interface design and project-created assets are **not currently released under an open-source licence**. There is no root `LICENSE` file granting general rights to copy, modify, publish, sublicense or redistribute those project materials.
