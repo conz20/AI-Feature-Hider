@@ -137,8 +137,10 @@
     if (!element || (element.nodeType !== Node.ELEMENT_NODE &&
         element.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return false;
     if (element.nodeType === Node.ELEMENT_NODE &&
-        (element.hasAttribute(HIDDEN_ATTRIBUTE) ||
-          element.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE))) return false;
+        element.hasAttribute(HIDDEN_ATTRIBUTE)) return false;
+    // The wrapper currently being inspected may itself have the collapse
+    // marker; its children still need inspection so it can be reopened.
+    // Nested collapsed children are skipped in the loop below.
 
     for (const child of Array.from(element.childNodes || [])) {
       if (child.nodeType === Node.TEXT_NODE && (child.textContent || "").trim()) return true;
