@@ -130,7 +130,10 @@
     else document.documentElement.removeAttribute(HIDDEN_PAGE_ATTRIBUTE);
   }
 
-  function hasRenderableLayoutContent(element) {
+  function hasRenderableLayoutContent(element, depth = 0) {
+    // Treat deeply nested or unknown layouts as meaningful rather than hiding
+    // a large container after an unbounded recursive walk.
+    if (depth >= 8) return true;
     if (!element || (element.nodeType !== Node.ELEMENT_NODE &&
         element.nodeType !== Node.DOCUMENT_FRAGMENT_NODE)) return false;
     if (element.nodeType === Node.ELEMENT_NODE &&
@@ -154,7 +157,7 @@
       // Do not collapse a custom component whose visible content is inside
       // Shadow DOM that this light-DOM walk cannot safely inspect.
       if (child.shadowRoot || tagName.includes("-")) return true;
-      if (hasRenderableLayoutContent(child)) return true;
+      if (hasRenderableLayoutContent(child, depth + 1)) return true;
     }
     return false;
   }
