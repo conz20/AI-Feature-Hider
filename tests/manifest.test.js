@@ -201,7 +201,7 @@ test("uses Manifest V3 and the expected extension identity", () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, "AI Feature Hider for Google Workspace™");
   assert.equal(manifest.short_name, "AI Feature Hider");
-  assert.equal(manifest.version, "1.6.3");
+  assert.equal(manifest.version, "1.6.4");
 });
 
 test("uses the Gemini sparkle with a separate red blocked slash", () => {

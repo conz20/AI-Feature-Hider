@@ -1,3 +1,11 @@
+## 1.6.4 - Add further Google AI control coverage
+
+- Hide Google Developers' **Explain this code** control under the existing Developer AI switch.
+- Recognise explicit **Gemini in Google Analytics** and **Gemini in Google Cloud** labels under their existing Analytics AI and Cloud Assist switches.
+- Recognise the Google Docs **Describe your change** prompt bar under the existing bottom-bar feature switch.
+- Add regression tests proving each control hides by default and is restored when its own feature switch is disabled.
+- Preserve all existing services, feature settings, limited host matching and local-only operation.
+
 ## 1.6.3 - Correct product artwork, persistent dropdowns and tighter Search cleanup
 
 - Replace the single-blue Google Photos and Google Ads icons with recognisable full-colour product marks; audit the remaining bundled icons and keep their existing product-specific artwork.
