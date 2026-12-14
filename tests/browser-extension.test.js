@@ -409,6 +409,10 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     });
     assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), false);
 
+    // Open Gmail's product group explicitly before interacting with its
+    // individual controls. Only one product-options group may be open at once.
+    await popup.locator("#product-gmail .product-options-toggle").click();
+
     // Turn the feature off, insert a new AI control, then turn it back on.
     // Both operations must work without reloading or navigating the page.
     await popup.locator("#feature-compose").uncheck();
@@ -588,7 +592,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     });
     assert.equal(await gmail.locator("#dynamic-labelled-control").isVisible(), true);
 
-    assert.equal(await popup.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should be visible because all groups start expanded.");
+    assert.equal(await popup.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should be visible because its dropdown was explicitly opened.");
     await popup.locator("#feature-compose").uncheck();
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
