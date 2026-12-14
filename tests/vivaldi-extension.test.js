@@ -95,20 +95,21 @@ test("loads the packaged extension in Vivaldi and verifies popup and options con
     assert.ok(firstPopupGroupId);
     assert.equal(await popup.$eval("#" + firstPopupContentId, (element) => element.getAttribute("role")), "group");
     assert.equal(await popup.$eval("#" + firstPopupContentId, (element) => element.getAttribute("aria-labelledby")), firstPopupGroupId);
-    assert.equal(await firstPopupGroup.evaluate((element) => element.getAttribute("aria-expanded")), "true");
-    const allPopupGroupsExpanded = await popup.$$eval(".product-options-toggle", (headings) => headings.every((heading) => {
-      const content = document.getElementById(heading.getAttribute("aria-controls"));
-      return heading.getAttribute("aria-expanded") === "true" && content && !content.hidden;
-    }));
-    assert.equal(allPopupGroupsExpanded, true, "All 49 product dropdowns should expose their individual switches in Vivaldi.");
-    await firstPopupGroup.press("Enter");
     assert.equal(await firstPopupGroup.evaluate((element) => element.getAttribute("aria-expanded")), "false");
-    await firstPopupGroup.press("Space");
+    const allPopupGroupsClosed = await popup.$eval(".product-options-toggle", (headings) => headings.every((heading) => {
+      const content = document.getElementById(heading.getAttribute("aria-controls"));
+      return heading.getAttribute("aria-expanded") === "false" && content && content.hidden;
+    }));
+    assert.equal(allPopupGroupsClosed, true, "All 49 product dropdowns should start closed in Vivaldi.");
+    await firstPopupGroup.press("Enter");
     assert.equal(await firstPopupGroup.evaluate((element) => element.getAttribute("aria-expanded")), "true");
-    await groupToggles[0].click();
-    assert.equal(await groupToggles[0].evaluate((element) => element.getAttribute("aria-expanded")), "false");
+    await firstPopupGroup.press("Space");
+    assert.equal(await firstPopupGroup.evaluate((element) => element.getAttribute("aria-expanded")), "false");
     await groupToggles[0].click();
     assert.equal(await groupToggles[0].evaluate((element) => element.getAttribute("aria-expanded")), "true");
+    await groupToggles[1].click();
+    assert.equal(await groupToggles[0].evaluate((element) => element.getAttribute("aria-expanded")), "false");
+    assert.equal(await groupToggles[1].evaluate((element) => element.getAttribute("aria-expanded")), "true");
     console.log("[vivaldi-test] popup ready with 48 products/services and 89 individual feature switches");
     assert.equal(await popup.$eval(".privacy-notice", (element) => element.textContent.includes("page address")), true);
 
@@ -134,11 +135,15 @@ test("loads the packaged extension in Vivaldi and verifies popup and options con
     const optionsGroups = await options.$$(".product-options-toggle");
     assert.equal(optionsGroups.length, 49);
     const firstOptionsContentId = await optionsGroups[0].evaluate((element) => element.getAttribute("aria-controls"));
-    assert.equal(await optionsGroups[0].evaluate((element) => element.getAttribute("aria-expanded")), "true");
-    assert.equal(await options.$eval("#" + firstOptionsContentId, (element) => getComputedStyle(element).display !== "none"), true);
-    await optionsGroups[0].click();
+    const secondOptionsContentId = await optionsGroups[1].evaluate((element) => element.getAttribute("aria-controls"));
     assert.equal(await optionsGroups[0].evaluate((element) => element.getAttribute("aria-expanded")), "false");
     assert.equal(await options.$eval("#" + firstOptionsContentId, (element) => getComputedStyle(element).display === "none"), true);
+    assert.equal(await optionsGroups[1].evaluate((element) => element.getAttribute("aria-expanded")), "true",
+      "Vivaldi full settings should restore the one product selected as open in the popup.");
+    assert.equal(await options.$eval("#" + secondOptionsContentId, (element) => getComputedStyle(element).display !== "none"), true);
+    await optionsGroups[1].click();
+    assert.equal(await optionsGroups[1].evaluate((element) => element.getAttribute("aria-expanded")), "false");
+    assert.equal(await options.$eval("#" + secondOptionsContentId, (element) => getComputedStyle(element).display === "none"), true);
     await optionsGroups[0].click();
     assert.equal(await optionsGroups[0].evaluate((element) => element.getAttribute("aria-expanded")), "true");
     assert.equal(await options.$eval("#" + firstOptionsContentId, (element) => getComputedStyle(element).display !== "none"), true);
