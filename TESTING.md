@@ -30,8 +30,10 @@ The Search regression fixtures run on Google Search hostnames and verify these i
 - Hide the **Organized with AI** topic-group layout through the existing Search AI Overview switch.
 - Hide AI Mode tabs using their same-domain destination URL (the AI Mode Search parameter or the dedicated AI route), including icon-only and translated-label links.
 - When AI Mode hiding is enabled, return direct AI Mode URLs to ordinary Search while retaining the original query. Respect the Search service switch, the AI Mode switch and Pause hiding. Preserve the optional Web results-only mode when it is enabled.
+- Hide repeated AI Overviews, including a second overview inserted below the first organic result, and collapse each empty wrapper without hiding the neighbouring ordinary results.
+- Hide AI Mode reply panels through the separate AI Mode feature switch, independently of the AI Overview switch.
 - Re-scan AI result content inserted after the initial page load and collapse empty wrappers after the content is hidden.
-- Keep ordinary search links, Images, People also ask, video results and sponsored listings visible in the normal Search mode.
+- Keep ordinary search links before and after mid-page AI panels, Images, People also ask, video results and sponsored listings visible in the normal Search mode.
 
 These checks use local synthetic Search pages in the automated browser tests. They do not sign in to Google or replace a manual check on live Google Search pages. The optional **Web results only** setting is separate: it uses Google's own Web filter and may omit images, videos, shopping and other rich result types.
 
