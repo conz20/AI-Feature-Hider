@@ -152,13 +152,21 @@
 
     for (const child of Array.from(element.childNodes || [])) {
       if (child.nodeType === Node.TEXT_NODE) {
-        if ((child.textContent || "").trim()) return true;
+        const visibleText = (child.textContent || "")
+          .replace(/[\\u200B-\\u200D\\uFEFF]/g, "")
+          .trim();
+        if (visibleText) return true;
         continue;
       }
       if (child.nodeType !== Node.ELEMENT_NODE) continue;
-      if (child.hasAttribute(HIDDEN_ATTRIBUTE) ||
-          child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE) ||
-          !isVisibleLayoutElement(child)) continue;
+      if (child.hasAttribute(HIDDEN_ATTRIBUTE)) continue;
+      // A collapsed child may have gained ordinary content since it was hidden.
+      // Inspect its descendants before deciding whether this ancestor is empty.
+      if (child.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
+        if (hasRenderableLayoutContent(child, depth + 1)) return true;
+        continue;
+      }
+      if (!isVisibleLayoutElement(child)) continue;
 
       const tagName = String(child.tagName || "").toLowerCase();
       if (tagName === "script" || tagName === "style" || tagName === "template") continue;
