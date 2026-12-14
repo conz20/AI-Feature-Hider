@@ -351,6 +351,45 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     }
     await googleSearch.close();
 
+    if (!isOpera) {
+      // Direct visits to AI Mode must return to the ordinary Search results page
+      // when the user has chosen to hide AI Mode.
+      const aiModeRoutePage = await context.newPage();
+      let aiModeRouteFixtureServed = false;
+      await aiModeRoutePage.route("**/*", async (route) => {
+        const requestUrl = new URL(route.request().url());
+        if (requestUrl.hostname === "www.google.com" &&
+            (requestUrl.pathname === "/search" || requestUrl.pathname === "/ai")) {
+          aiModeRouteFixtureServed = true;
+          await route.fulfill({ status: 200, contentType: "text/html", body: googleSearchFixtureHtml });
+          return;
+        }
+        await route.continue();
+      });
+
+      for (const routeUrl of [
+        "https://www.google.com/search?q=how+engines+work&udm=50",
+        "https://www.google.com/ai?q=how+engines+work"
+      ]) {
+        aiModeRouteFixtureServed = false;
+        await aiModeRoutePage.goto(routeUrl, { waitUntil: "domcontentloaded", timeout: 15000 });
+        assert.equal(aiModeRouteFixtureServed, true,
+          "The direct AI Mode route fixture must be served before checking the fallback.");
+        await aiModeRoutePage.waitForFunction(() => {
+          const url = new URL(location.href);
+          return url.pathname === "/search" &&
+            url.searchParams.get("q") === "how engines work" &&
+            !url.searchParams.has("udm");
+        }, null, { timeout: 12000 });
+        const finalSearchUrl = new URL(aiModeRoutePage.url());
+        assert.equal(finalSearchUrl.pathname, "/search");
+        assert.equal(finalSearchUrl.searchParams.get("q"), "how engines work");
+        assert.equal(finalSearchUrl.searchParams.has("udm"), false,
+          "The AI Mode selector must be removed while preserving the original query.");
+      }
+      await aiModeRoutePage.close();
+    }
+
     await context.route("https://mail.google.com/**", (route) => route.fulfill({
       status: 200,
       contentType: "text/html",
