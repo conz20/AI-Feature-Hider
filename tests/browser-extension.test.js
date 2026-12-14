@@ -274,6 +274,27 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await gmail.locator("#research-neighbour").isVisible(), true,
       "Ordinary neighbouring research content must not be removed with the AI card.");
 
+    // Google may reuse a previously empty layout slot after hiding its AI card.
+    // The slot and each of its collapsed parents must reopen for the new result,
+    // without reloading the page.
+    await gmail.locator("#ai-layout-slot").evaluate((element) => {
+      const result = document.createElement("p");
+      result.id = "research-result-added-later";
+      result.textContent = "New ordinary research result";
+      element.append(result);
+    });
+    await gmail.waitForFunction(() => {
+      const slot = document.querySelector("#ai-layout-slot");
+      const shell = document.querySelector("#ai-layout-shell");
+      const result = document.querySelector("#research-result-added-later");
+      return slot && shell && result &&
+        getComputedStyle(slot).display !== "none" &&
+        getComputedStyle(shell).display !== "none" &&
+        getComputedStyle(result).display !== "none";
+    });
+    assert.equal(await gmail.locator("#research-result-added-later").isVisible(), true,
+      "New ordinary research content must reappear in a layout shell that was previously collapsed.");
+
     // A toolbar setting must affect the already-open tab without navigating it.
     let gmailNavigationsAfterLoad = 0;
     gmail.on("framenavigated", (frame) => {
