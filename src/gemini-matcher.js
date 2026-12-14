@@ -32,8 +32,23 @@
     /\bMeeting\s+recaps?\b/i,
     /\bRecaps?\s+from\s+(?:Google\s+)?Meet\b/i
   ]);
+  const SEARCH_AI_OVERVIEW_PATTERNS = Object.freeze([
+    /^AI\s+Overview\b/i,
+    /^Organized\s+with\s+AI\b/i,
+    /\bAI[-\s]+organized\s+results?\b/i,
+    /Übersicht\s+mit\s+KI/i,
+    /prezentare\s+generală\s+generată\s+de\s+ai/i,
+    /AI による概要/,
+    /Обзор от ИИ/,
+    /AI 摘要/,
+    /AI-overzicht/i,
+    /AI-oversigt/i,
+    /Vista creada con IA/i,
+    /Přehled od AI/i,
+    /Aperçu IA/i
+  ]);
   const PANEL_HEADING_PATTERNS = Object.freeze([
-    /^AI\s+Overview\b/i, /^Organized\s+with\s+AI\b/i, /^AI[-\s]+generated\s+(?:answer|response|summary)\b/i,
+    ...SEARCH_AI_OVERVIEW_PATTERNS, /^AI[-\s]+generated\s+(?:answer|response|summary)\b/i,
     /^AI\s+(?:answer|response|summary|inbox)\b/i,
     /^Gemini\s*$/i, /^Gemini\s+(?:assistant|response|summary|side\s+panel)\b/i,
     /^Ask\s+(?:Maps|Photos|YouTube|Studio)\b/i,
@@ -78,7 +93,7 @@
   ]);
 
   const SEARCH_PATTERNS = Object.freeze([
-    /\bAI[-\s]+answers?\b/i, /\bAI[-\s]+responses?\b/i, /\bOrganized\s+with\s+AI\b/i, /\bAI[-\s]+organized\s+results?\b/i, /\bAI\s+tools?\b/i,
+    ...SEARCH_AI_OVERVIEW_PATTERNS, /\bAI[-\s]+answers?\b/i, /\bAI[-\s]+responses?\b/i, /\bAI\s+tools?\b/i,
     /\bmodel\s+picker\b/i, /\bGoogle\s+Labs\b/i,
     /\bAI\s+(?:offers?|promotions?|promos?)\b/i,
     /\bGoogle\s+AI\s+(?:offers?|promotions?|plans?)\b/i,
@@ -401,6 +416,28 @@
     }
     return "";
   }
+  function isSearchAiOverviewMarker(element, context) {
+    if (serviceFor(context) !== "search") return false;
+    const asyncType = String(readAttribute(element, "data-async-type") || "").toLowerCase();
+    const id = String(readAttribute(element, "id") || element && element.id || "");
+    return asyncType === "folsrch" || /^folsrch/i.test(id);
+  }
+
+  function isAiModeSearchLink(element, context) {
+    if (serviceFor(context) !== "search") return false;
+    const host = hostnameOf(context);
+    const href = readAttribute(element, "href") || element && element.href;
+    if (!href || !host) return false;
+    try {
+      const target = new URL(String(href), "https://" + host + "/");
+      return target.protocol === "https:" &&
+        target.hostname.toLowerCase().replace(/^www\./, "") === host &&
+        target.searchParams.get("udm") === "50";
+    } catch {
+      return false;
+    }
+  }
+
   function featureFor(element, context) {
     const host = hostnameOf(context);
     const service = serviceFor(context);
@@ -409,7 +446,8 @@
 
     if (matchesAny(text, WORKSPACE_AGENT_PATTERNS)) return "workspaceAgent";
     if (service === "search") {
-      if (/Organized\s+with\s+AI|AI[-\s]+organized\s+results?/i.test(text)) return "overview";
+      if (isSearchAiOverviewMarker(element, context) || matchesAny(text, SEARCH_AI_OVERVIEW_PATTERNS)) return "overview";
+      if (isAiModeSearchLink(element, context)) return "aimode";
       if (/Try\s+it\s+on|Virtual\s+try[- ]?on/i.test(text)) return "searchTryOn";
       if (/AI\s+Mode/i.test(text)) return "aimode";
       if (/AI\s+Overview|AI[-\s]+answer|AI[-\s]+response/i.test(text)) return "overview";
@@ -540,14 +578,16 @@
     const service = serviceFor(context);
     if (settings.services && settings.services[service] === false) return false;
     const text = elementText(element);
-    if (!text) return false;
+    const searchOverviewMarker = isSearchAiOverviewMarker(element, context);
+    const aiModeSearchLink = isAiModeSearchLink(element, context);
+    if (!text && !searchOverviewMarker && !aiModeSearchLink) return false;
     const patterns = service === "calendar"
       ? patternsForService(service)
       : GLOBAL_AI_PATTERNS.concat(patternsForService(service), PROMOTION_PATTERNS);
-    const eligible = isInteractive(element) || isPanelLike(element) ||
+    const eligible = searchOverviewMarker || aiModeSearchLink || isInteractive(element) || isPanelLike(element) ||
       LABEL_ATTRIBUTES.some((name) => Boolean(readAttribute(element, name))) ||
       REFERENCE_LABEL_ATTRIBUTES.some((name) => Boolean(readAttribute(element, name)));
-    if (!eligible || !matchesAny(text, patterns)) return false;
+    if (!eligible || (!searchOverviewMarker && !aiModeSearchLink && !matchesAny(text, patterns))) return false;
     if (!featureEnabled(element, context, settings)) return false;
     if (service === "calendar" && !isInteractive(element) && !isPanelLike(element)) return false;
     return true;
