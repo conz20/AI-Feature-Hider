@@ -76,6 +76,65 @@ test("hides Google's AI-organized Search layout while preserving ordinary result
   }
 });
 
+test("recognises Google Search AI Overviews through DOM markers and common translated headings", () => {
+  const search = on("www.google.com.au", "/search");
+  const markedAsyncBlock = makeElement({
+    tagName: "DIV",
+    attributes: { "data-async-type": "folsrch" },
+    textContent: "Generated answer"
+  });
+  const markedIdBlock = makeElement({
+    tagName: "DIV",
+    attributes: { id: "folsrch12345" },
+    textContent: "Generated answer"
+  });
+  for (const block of [markedAsyncBlock, markedIdBlock]) {
+    assert.equal(matcher.shouldHideElement(block, search), true,
+      "Google's dedicated Search AI result markers must be recognised without relying on heading text.");
+    assert.equal(matcher.shouldHideElement(block, search, {
+      features: { overview: false, otherAI: true }
+    }), false, "DOM marker detection must respect the existing Search AI Overview switch.");
+  }
+
+  for (const heading of [
+    "Übersicht mit KI",
+    "Vista creada con IA",
+    "Aperçu IA",
+    "Přehled od AI",
+    "AI による概要",
+    "Обзор от ИИ"
+  ]) {
+    const panel = makeElement({ tagName: "SECTION", role: "region", textContent: heading + "\\nGenerated answer." });
+    assert.equal(matcher.shouldHideElement(panel, search), true, heading);
+  }
+});
+
+test("recognises localized and icon-only AI Mode tabs from Google's udm=50 destination", () => {
+  const search = on("www.google.com.au", "/search");
+  const localizedTab = makeElement({
+    tagName: "A",
+    attributes: { href: "/search?q=cats&udm=50" },
+    textContent: "Mode IA"
+  });
+  const iconOnlyTab = makeElement({
+    tagName: "A",
+    attributes: { href: "/search?q=cats&udm=50" },
+    textContent: ""
+  });
+  assert.equal(matcher.shouldHideElement(localizedTab, search), true);
+  assert.equal(matcher.shouldHideElement(iconOnlyTab, search), true);
+  assert.equal(matcher.shouldHideElement(localizedTab, search, {
+    features: { aimode: false, otherAI: true }
+  }), false);
+
+  const unrelated = makeElement({
+    tagName: "A",
+    attributes: { href: "https://example.com/search?q=cats&udm=50" },
+    textContent: "Mode IA"
+  });
+  assert.equal(matcher.shouldHideElement(unrelated, search), false);
+});
+
 test("hides Gmail summaries, writing tools, replies, AI Inbox, Studio, Automate and clear upgrade offers", () => {
   const gmail = on("mail.google.com");
   for (const label of ["Summarize this email", "Email summary", "Search summary", "Help me write", "Proofread", "Suggested replies", "Suggest a reply", "AI Inbox", "Automate", "Studio", "Get more with Google Workspace", "Google Workspace upgrade offer"]) {
