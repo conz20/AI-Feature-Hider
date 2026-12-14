@@ -1,6 +1,6 @@
 {
   "name": "ai-feature-hider",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "private": true,
   "description": "An independent browser extension for hiding selected AI controls across supported websites.",
   "scripts": {

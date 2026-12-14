@@ -81,6 +81,26 @@ test("hides Gmail's Describe your change bar and Gemini upgrade offers with indi
   assert.equal(button("Describe your change", on("example.com")), false);
 });
 
+test("hides the Google Developers Explain this code control with its own service switch", () => {
+  const developers = on("developers.google.com");
+  const explain = makeElement({ tagName: "BUTTON", textContent: "Explain this code" });
+  assert.equal(matcher.shouldHideElement(explain, developers), true);
+  assert.equal(matcher.shouldHideElement(explain, developers, { features: { developerAI: false, otherAI: true } }), false);
+  assert.equal(matcher.shouldHideElement(explain, developers, { features: { developerAI: true, otherAI: false } }), true);
+});
+
+test("hides explicit Gemini labels in Google Analytics and Google Cloud Console", () => {
+  const analytics = on("analytics.google.com");
+  const cloud = on("console.cloud.google.com");
+  const analyticsGemini = makeElement({ tagName: "BUTTON", textContent: "Gemini in Google Analytics" });
+  const cloudGemini = makeElement({ tagName: "BUTTON", textContent: "Gemini in Google Cloud" });
+
+  assert.equal(matcher.shouldHideElement(analyticsGemini, analytics), true);
+  assert.equal(matcher.shouldHideElement(analyticsGemini, analytics, { features: { analyticsAI: false, otherAI: true } }), false);
+  assert.equal(matcher.shouldHideElement(cloudGemini, cloud), true);
+  assert.equal(matcher.shouldHideElement(cloudGemini, cloud, { features: { cloudAssist: false, otherAI: true } }), false);
+});
+
 test("hides Drive AI summaries, catch-up, audio overviews, AI search and upgrade offers", () => {
   const drive = on("drive.google.com");
   for (const label of ["Summarize this file", "File summary", "Catch up", "Catch-up suggestions", "Audio overview", "Create audio overview", "AI search", "Search with AI", "Get more with Google Workspace", "Google Workspace promotion"]) {
@@ -96,6 +116,14 @@ test("hides Docs AI writing, editing, summaries, image and table tools, prompts 
     assert.equal(button(label, docs), true, label);
   }
   assert.equal(matcher.shouldHideElement(makeElement({ role: "region", textContent: "Get more with Google Workspace\nExplore available plans." }), docs), true);
+});
+
+test("hides the Docs Describe your change prompt using the existing bottom-bar switch", () => {
+  const docs = on("docs.google.com", "/document/d/abc/edit");
+  const prompt = makeElement({ tagName: "BUTTON", textContent: "Describe your change" });
+  assert.equal(matcher.shouldHideElement(prompt, docs), true);
+  assert.equal(matcher.shouldHideElement(prompt, docs, { features: { bottombar: false, otherAI: true } }), false);
+  assert.equal(matcher.shouldHideElement(prompt, docs, { features: { bottombar: true, otherAI: false } }), true);
 });
 
 test("hides Sheets AI tables, analysis, Canvas, writing, summaries and suggestions", () => {

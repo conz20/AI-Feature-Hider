@@ -113,6 +113,7 @@
     /\bFloating\s+AI\s+prompts?\b/i, /\bAI\s+summar(?:y|ies)\b/i,
     /\bListen\s+to\s+this\s+tab\b/i, /\bListen\s+to\s+document\s+summary\b/i,
     /\bGenerate\s+audio\b/i, /\bAudio\s+generation\b/i, /\bGoogle\s+Pics\b/i,
+    /\bDescribe\s+your\s+change\b/i,
     /\bCreate\s+personalized\s+documents?\b/i, /\bSummari[sz]e\s+(?:a|this)\s+document\b/i,
     /\bWrite\s+and\s+edit\b/i,
     /\bGenerate\s+(?:an?\s+)?(?:AI\s+)?images?\b/i, /\bAI\s+image\s+generation\b/i,
@@ -201,11 +202,12 @@
   ]);
   const CLOUD_PATTERNS = Object.freeze([
     /\bCode\s+Assist\b/i, /\bCloud\s+Assist\b/i, /\bAI\s+code\s+help\b/i,
-    /\bGemini\s+in\s+Cloud\b/i
+    /\bGemini\s+in\s+(?:Google\s+)?Cloud\b/i
   ]);
   const DEVELOPERS_PATTERNS = Object.freeze([
     /\bAI\s+summar(?:y|ies)\b/i, /\bAI\s+code\s+help\b/i,
-    /\bCode\s+Assist\b/i, /\bAI\s+Overview\b/i, /^\s*Gemini\s*$/i
+    /\bCode\s+Assist\b/i, /\bExplain\s+(?:this\s+)?code\b/i,
+    /\bAI\s+Overview\b/i, /^\s*Gemini\s*$/i
   ]);
   const VIDS_PATTERNS = Object.freeze([
     /\bCreate AI videos?\b/i, /\bGenerate video\b/i, /\bAI video clips?\b/i,
@@ -215,8 +217,9 @@
     /\bSlides to Vids\b/i, /\bEdit videos?\b/i
   ]);
   const ANALYTICS_PATTERNS = Object.freeze([
-    /\bAsk\s+Advis[eo]r\b/i, /^\s*Gemini\s*$/i, /\bAI\s+insights?\b/i,
-    /\bAI\s+analytics?\b/i
+    /\bAsk\s+Advis[eo]r\b/i, /^\s*Gemini\s*$/i,
+    /\bGemini\s+in\s+(?:Google\s+)?Analytics\b/i,
+    /\bAI\s+insights?\b/i, /\bAI\s+analytics?\b/i
   ]);
   const VOICE_PATTERNS = Object.freeze([
     /\bTake\s+notes\s+for\s+me\b/i, /\bAI\s+call\s+notes?\b/i,
@@ -431,7 +434,7 @@
     if (service === "docs") {
       if (/Listen\s+to|Generate\s+audio|Audio\s+generation/i.test(text)) return "listen";
       if (/AI\s+summary|Summari[sz]e\s+(?:a\s+|this\s+)?document|Create\s+personalized\s+documents?/i.test(text)) return "docsCreate";
-      if (/Write\s+and\s+edit/i.test(text)) return "bottombar";
+      if (/Write\s+and\s+edit|Describe\s+your\s+change/i.test(text)) return "bottombar";
       if (/Refine/i.test(text)) return "refine";
       if (/menuitem/.test(role) && /Gemini|AI|Proofread/i.test(text)) return "menus";
       if (/Generate|Create|Google\s+Pics|image/i.test(text) && /AI|Gemini|image|Google\s+Pics/i.test(text)) return "docsCreate";
