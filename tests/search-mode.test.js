@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { applyGoogleWebFilter, installSearchModeListener } = require("../src/search-mode.js");
+const { applyGoogleWebFilter, installSearchModeListener, getClassicSearchRedirect } = require("../src/search-mode.js");
 
 function makeForm({ action = "/search", method = "get", query = true, udm = null } = {}) {
   const inputs = [];
@@ -28,6 +28,44 @@ function makeForm({ action = "/search", method = "get", query = true, udm = null
     appendChild(input) { inputs.push(input); }
   };
 }
+
+test("redirects direct Google AI Mode routes to normal Search while preserving the query", () => {
+  const matcher = {
+    serviceFor(context) {
+      return context && context.hostname === "www.google.com.au" ? "search" : null;
+    }
+  };
+  const context = { hostname: "www.google.com.au", pathname: "/search" };
+  assert.equal(
+    getClassicSearchRedirect(
+      "https://www.google.com.au/search?q=how+engines+work&udm=50&hl=en",
+      context,
+      { features: { aimode: true }, paused: false },
+      matcher
+    ),
+    "https://www.google.com.au/search?q=how+engines+work&hl=en"
+  );
+  assert.equal(
+    getClassicSearchRedirect(
+      "https://www.google.com.au/ai?q=how+engines+work&hl=en",
+      { hostname: "www.google.com.au", pathname: "/ai" },
+      { features: { aimode: true }, paused: false },
+      matcher
+    ),
+    "https://www.google.com.au/search?q=how+engines+work&hl=en"
+  );
+});
+
+test("does not redirect AI Mode routes when the user has disabled that feature or paused hiding", () => {
+  const matcher = { serviceFor: () => "search" };
+  const context = { hostname: "www.google.com", pathname: "/search" };
+  const url = "https://www.google.com/search?q=cats&udm=50";
+  assert.equal(getClassicSearchRedirect(url, context, { features: { aimode: false } }, matcher), null);
+  assert.equal(getClassicSearchRedirect(url, context, { features: { aimode: true }, paused: true }, matcher), null);
+  assert.equal(getClassicSearchRedirect("https://www.google.com/search?q=cats", context, { features: { aimode: true } }, matcher), null);
+  assert.equal(getClassicSearchRedirect("https://example.com/search?q=cats&udm=50", { hostname: "example.com", pathname: "/search" }, { features: { aimode: true } }, matcher), null);
+  assert.equal(getClassicSearchRedirect("https://www.google.com/ai", { hostname: "www.google.com", pathname: "/ai" }, { features: { aimode: true } }, matcher), null);
+});
 
 test("Web mode adds Google's udm=14 filter to a supported GET search form", () => {
   const form = makeForm();
