@@ -261,20 +261,29 @@ test("loads the extension in the selected Chromium-based browser and verifies li
           saved.features && saved.features.overview === true));
       });
     }), { timeout: 10000 });
-    await context.route(/^https:\/\/www\.google\.com\/search/, (route) => route.fulfill({
-      status: 200,
-      contentType: "text/html",
-      body: "<!doctype html><html lang=\"en\"><head><title>Local Google Search fixture</title></head><body>" +
-        "<header id=\"search-header\">Search results</header>" +
-        "<main id=\"rso\">" +
-        "<div id=\"search-ai-slot\" class=\"MjjYud\" style=\"min-height:360px;height:360px;padding:24px;background:#eee\">" +
-        "<div class=\"AI-overview-shell\"><section id=\"google-ai-overview\"><h2>AI Overview</h2><p>AI-generated answer.</p></section>" +
-        "<div aria-hidden=\"true\" class=\"ai-placeholder\" style=\"height:280px\">&#8203;</div></div></div>" +
-        "<div id=\"first-organic-result\" class=\"MjjYud\"><h3>Mercedes-Benz history</h3><p>Ordinary search result.</p></div>" +
-        "</main></body></html>"
-    }));
+    const googleSearchFixtureHtml =
+      "<!doctype html><html lang=\"en\"><head><title>Local Google Search fixture</title></head><body>" +
+      "<header id=\"search-header\">Search results</header>" +
+      "<main id=\"rso\">" +
+      "<div id=\"search-ai-slot\" class=\"MjjYud\" style=\"min-height:360px;height:360px;padding:24px;background:#eee\">" +
+      "<div class=\"AI-overview-shell\"><section id=\"google-ai-overview\"><h2>AI Overview</h2><p>AI-generated answer.</p></section>" +
+      "<div aria-hidden=\"true\" class=\"ai-placeholder\" style=\"height:280px\">&#8203;</div></div></div>" +
+      "<div id=\"first-organic-result\" class=\"MjjYud\"><h3>Mercedes-Benz history</h3><p>Ordinary search result.</p></div>" +
+      "</main></body></html>";
+    let googleSearchFixtureServed = false;
     const googleSearch = await context.newPage();
+    await googleSearch.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname === "www.google.com" && requestUrl.pathname === "/search") {
+        googleSearchFixtureServed = true;
+        await route.fulfill({ status: 200, contentType: "text/html", body: googleSearchFixtureHtml });
+        return;
+      }
+      await route.continue();
+    });
     await googleSearch.goto("https://www.google.com/search?q=who+created+Mercedes", { waitUntil: "domcontentloaded", timeout: 15000 });
+    assert.equal(googleSearchFixtureServed, true,
+      "The Google Search fixture must be served before testing the injected content script.");
     await googleSearch.waitForFunction(() =>
       document.querySelector("#google-ai-overview")?.getAttribute("data-hide-gemini-google-workspace") === "true"
     );
