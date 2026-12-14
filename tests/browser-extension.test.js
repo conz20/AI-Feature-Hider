@@ -78,20 +78,21 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     // Wait for asynchronous settings rendering, then verify the whole popup document scrolls.
     diagnostic("waiting for stored settings and whole-popup scrolling");
     await popup.waitForFunction(() => {
-      const page = document.body;
+      const page = document.scrollingElement;
       return document.querySelectorAll("#services input[id^=service-]").length === 48 &&
         document.querySelectorAll("#services input[id^=feature-]").length === 89 &&
         document.querySelectorAll("#services input[id^=category-hide-all-]").length === 13 &&
-        page.clientHeight > 0 && page.scrollHeight > page.clientHeight;
+        page && page.clientHeight > 0 && page.scrollHeight > page.clientHeight;
     }, null, { timeout: 15000 });
     diagnostic("popup rendered all switches and a whole-page scrollbar");
     const popupLayout = await popup.evaluate(() => {
-      const page = document.body;
+      const body = document.body;
+      const page = document.scrollingElement;
       const settings = document.querySelector(".settings-scroll");
       return {
-        width: Math.round(page.getBoundingClientRect().width),
-        height: Math.round(page.getBoundingClientRect().height),
-        overflowY: getComputedStyle(page).overflowY,
+        width: Math.round(body.getBoundingClientRect().width),
+        height: Math.round(body.getBoundingClientRect().height),
+        overflowY: getComputedStyle(document.documentElement).overflowY,
         pageScrollable: page.scrollHeight > page.clientHeight,
         settingsOverflowY: getComputedStyle(settings).overflowY,
         settingsOwnsScrollbar: settings.scrollHeight > settings.clientHeight
@@ -104,7 +105,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(popupLayout.settingsOverflowY, "visible", "Settings must flow naturally inside the page, not be trapped in a nested scroll region.");
     assert.equal(popupLayout.settingsOwnsScrollbar, false, "The settings list must not have a separate clipped scrollbar.");
     const popupScrollProof = await popup.evaluate(() => {
-      const page = document.body;
+      const page = document.scrollingElement;
       page.scrollTop = page.scrollHeight;
       const reachedBottom = page.scrollTop > 0 &&
         page.scrollTop + page.clientHeight >= page.scrollHeight - 1;
