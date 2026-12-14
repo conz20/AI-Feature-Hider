@@ -4,6 +4,40 @@ A free, independent Manifest V3 browser extension for use with Google Workspaceâ
 
 The only supported installation target is **Google Chrome desktop**. Do not install or load this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or another browser. The only planned store listing is the **Google Chrome Web Store**; it has not yet been submitted or approved. See [STORE_LISTING.md](STORE_LISTING.md) for the prepared listing draft.
 
+## Logo and interface examples
+
+<p align="center">
+  <img src="icons/icon.svg" alt="AI Feature Hider extension logo" width="88">
+</p>
+
+<p align="center">
+  <img src="assets/service-icons/gmail-2026.svg" alt="Gmail logo" width="40">
+  <img src="assets/service-icons/drive-2026.svg" alt="Google Drive logo" width="40">
+  <img src="assets/service-icons/docs-2026.svg" alt="Google Docs logo" width="40">
+  <img src="assets/service-icons/sheets-2026.svg" alt="Google Sheets logo" width="40">
+  <img src="assets/service-icons/slides-2026.svg" alt="Google Slides logo" width="40">
+  <img src="assets/service-icons/meet-2026.svg" alt="Google Meet logo" width="40">
+  <img src="assets/service-icons/youtube.svg" alt="YouTube logo" width="40">
+  <img src="assets/service-icons/maps.svg" alt="Google Maps logo" width="40">
+  <img src="assets/service-icons/photos.svg" alt="Google Photos logo" width="40">
+</p>
+
+The extension uses bundled product artwork in its settings. These examples show the app identity and a selection of supported Google service logos. The marks belong to their respective owners; see the [icon source and attribution notes](assets/service-icons/README.md) and [third-party notices](THIRD_PARTY_NOTICES/).
+
+### Toolbar popup
+
+<p align="center">
+  <img src="docs/images/toolbar-popup-preview.svg" alt="Illustrative AI Feature Hider Chrome toolbar popup, showing hide-all, pause, Search mode and product feature switches" width="360">
+</p>
+
+### Full settings page
+
+<p align="center">
+  <img src="docs/images/full-settings-preview.svg" alt="Illustrative AI Feature Hider full settings page, showing global controls, product categories and individual feature switches" width="720">
+</p>
+
+**About these examples:** the two interface images are hand-built SVG previews of the documented 1.6.4 layout, not photographs or captures of a live browser session. They use sample settings and contain no personal account information. The extension's actual product icons are bundled separately in `assets/service-icons/`.
+
 **GitHub test-package integrity:** each CI test ZIP is accompanied by `SHA256SUMS.txt` in the same workflow artifact. Download both from the same successful [Google Chrome validation run](https://github.com/conz20/AI-Feature-Hider/actions/workflows/validate.yml), then verify the ZIP before unpacking it. On **macOS**, run `shasum -a 256 -c SHA256SUMS.txt`; on **Linux**, run `sha256sum --check SHA256SUMS.txt`; on **Windows**, run `certutil -hashfile <extension-zip-name>.zip SHA256` and compare the printed hash with the matching entry in `SHA256SUMS.txt`. Continue only when the hashes match. This SHA-256 sidecar verifies the GitHub test ZIP only; it is not used for installation from the Chrome Web Store.
 
 This repository is completely independent. Its source code, issues, version history, settings, releases and maintenance stay in this repository alone.
