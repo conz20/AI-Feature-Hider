@@ -33,12 +33,12 @@ test("toolbar popup scrolls as one complete, readable settings page", () => {
   assert.match(popupStyles, /width:\s*400px/);
   assert.match(popupStyles, /height:\s*600px/);
   assert.match(popupStyles, /font:\s*14px\/1\.45/);
-  assert.match(popupStyles, /body\.popup-view\s*\{[^}]*overflow-y:\s*auto/s,
-    "The toolbar popup itself must scroll from the very top to the very bottom.");
+  assert.match(popupStyles, /html\s*\{[^}]*overflow-y:\s*auto/s,
+    "The popup document viewport must scroll from the very top to the very bottom.");
   assert.match(popupStyles, /body\.popup-view main\s*\{[^}]*height:\s*auto;[^}]*display:\s*block;/s,
     "The main content must grow naturally instead of clipping at a fixed inner height.");
-  assert.match(popupStyles, /body\.popup-view \.settings-scroll\s*\{[^}]*overflow:\s*visible;/s,
-    "The settings list must remain in the document flow, not trapped in a tiny nested scroll area.");
+  assert.match(popupStyles, /body\.popup-view\s*\{[^}]*overflow:\s*visible;/s,
+    "The popup body must flow naturally into the document viewport rather than create a nested scroller.");
   assert.match(popupStyles, /body\.popup-view \.service\s*\{[^}]*min-height:\s*48px/s);
   assert.match(popupStyles, /body\.popup-view \.feature-copy label\s*\{[^}]*font-size:\s*14px/s);
   assert.match(popupStyles, /body\.popup-view \.feature-copy small\s*\{\s*display:\s*block/);
