@@ -165,10 +165,10 @@ body.popup-view {
 }
 
 body.popup-view main {
-  display: block;
   width: 100%;
   height: auto;
   min-height: 0;
+  display: block;
   padding: 14px 16px 18px;
 }
 
