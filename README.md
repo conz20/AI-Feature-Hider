@@ -1,11 +1,5 @@
 # AI Feature Hider
 
-- [README](README.md)
-- [Code of conduct](CODE_OF_CONDUCT.md)
-- [Contributing](CONTRIBUTING.md)
-- [Licensing](LICENSING.md)
-- [Security](SECURITY.md)
-
 A free, independent Manifest V3 browser extension for use with Google Workspace™ and other supported Google services. All built-in product, category and individual-feature controls are included at no cost; there is no paid tier, subscription, trial, account, activation key or payment. AI Feature Hider hides visible Gemini™ controls and selected clearly labelled AI panels. The proposed Chrome Web Store title is **AI Feature Hider for Google Workspace™**. It is not made, approved or sponsored by Google.
 
 The only supported installation target is **Google Chrome desktop**. Do not install or load this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or another browser. The only planned store listing is the **Google Chrome Web Store**; it has not yet been submitted or approved. See [STORE_LISTING.md](STORE_LISTING.md) for the prepared listing draft.
