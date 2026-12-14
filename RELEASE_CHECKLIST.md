@@ -106,6 +106,8 @@ Updated on **14 December 2026 (Australia/Sydney)**. Version 1.4.3 moves hiding t
 
 The automated matrix uses GitHub-hosted Ubuntu runners. It tests the packaged extension with local synthetic Google-page fixtures. Chrome automation uses Google's Chrome for Testing stable-engine build rather than the retail Chrome Web Store install flow.
 
+**Opera Search privacy note:** Opera One and Opera GX block extensions from modifying built-in search results by default. To test or use AI Feature Hider on Google Search pages in either browser, enable **Allow access to search page results** on the extension's Details page at `opera://extensions`. This is a browser-owned option; do not add broad extension host permissions as a workaround. See [Opera's content-script documentation](https://help.opera.com/en/extensions/content-scripts/).
+
 - [x] GitHub Actions validation job passed on the redesigned main build in run #752.
 - [x] Google Chrome matrix job passed (Chrome for Testing stable-engine build).
 - [x] Microsoft Edge matrix job passed.

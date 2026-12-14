@@ -27,8 +27,8 @@ The popup uses locally bundled product images and site favicons so icons are ava
 | YouTube | `youtube.svg` | `youtube` |
 | YouTube Studio | `youtube-studio.svg` | `youtube-studio` |
 | Google Maps | `maps.svg` | `google-maps` |
-| Google Photos | `photos.svg` | `google-photos` |
-| Google Ads | `ads.svg` | `google-ads` |
+| Google Photos | `photos.svg` | Full-colour four-petal pinwheel checked against Google’s published icon guidance |
+| Google Ads | `ads.svg` | Three-colour Google Ads mark checked against Google’s own Ads & Commerce artwork |
 | Google Cloud Console | `cloud.svg` | `google-cloud` |
 | Google Developers | `google-developers.svg` | `google-developers` |
 | Google Analytics | `analytics.svg` | `google-analytics` |
@@ -72,7 +72,7 @@ Google's favicon guidance says one favicon applies to a hostname and its subpath
 
 For Google Flow, the package builder first checks the square app icon displayed on Google's official [TestFlight listing](https://testflight.apple.com/join/zWNZTE2), because the generic site favicon is the Google Labs icon rather than the Flow app artwork. For the other service hosts, it first checks Google's S2 site-favicon endpoint (`https://www.google.com/s2/favicons`) using the hostname map in `favicons.json` and `scripts/fetch-service-favicons.js`, requesting `sz=128` and `alt=404`. If the preferred image is unavailable, the builder checks the service site's own `favicon.ico`, `favicon.png`, `apple-touch-icon.png` and `favicon.svg` paths. Non-PNG icons are converted to PNG using `rsvg-convert`, ImageMagick or `convert`; every downloaded image must be square and between 16 and 1024 pixels; the GitHub-hosted package build installs ImageMagick and librsvg before downloading the site favicons. If none of those official sources produces a usable image, the package build fails rather than accepting a generic globe placeholder. The S2 endpoint is not documented as a stable general-purpose developer API, so it is used only during packaging and is checked by CI.
 
-The PNG favicons are bundled into the release ZIP. The popup and full settings page load only local `assets/service-icons/` files; they do not contact Google or any other image host when opened.
+The Google Photos and Google Ads vectors are copied from the CC0-licensed `gilbarbara/logos` collection without changing their source paths or colour treatments. Photos uses the four-petal pinwheel with its multicolour gradients; Ads uses the yellow and blue ribbon segments with its green circular base. CI checks the expected shapes and colours. Google’s [Photos icon guidance](https://partnermarketinghub.withgoogle.com/brands/google-photos/visual-identity/icon/) explains the full-colour icon treatment and says not to alter the icon’s angle, colours or colour order. The owner must retain the written approval referenced below for the extension’s public distribution.\n\nThe PNG favicons are bundled into the release ZIP. The popup and full settings page load only local `assets/service-icons/` files; they do not contact Google or any other image host when opened.
 
 ## Trademark and permission note
 

@@ -163,25 +163,45 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     const firstPopupContent = popup.locator("#" + await firstPopupGroup.getAttribute("aria-controls"));
     assert.equal(await firstPopupContent.getAttribute("role"), "group");
     assert.equal(await firstPopupContent.getAttribute("aria-labelledby"), firstPopupGroupId);
-    assert.equal(await firstPopupGroup.getAttribute("aria-expanded"), "true", "Every feature group should be expanded when the compact popup opens.");
+    assert.equal(await firstPopupGroup.getAttribute("aria-expanded"), "false", "Product option groups should start closed.");
     const initialPopupGroups = await groupToggles.evaluateAll((headings) => headings.every((heading) => {
       const content = document.getElementById(heading.getAttribute("aria-controls"));
-      return heading.getAttribute("aria-expanded") === "true" && content && !content.hidden;
+      return heading.getAttribute("aria-expanded") === "false" && content && content.hidden;
     }));
-    assert.equal(initialPopupGroups, true, "All individual AI feature toggles must be visible under their group headings.");
-    const initiallyVisibleFeatureSwitches = await popup.locator("#services input[id^=\"feature-\"]").evaluateAll((inputs) =>
-      inputs.length === 89 && inputs.every((input) => !input.closest(".product-options-content").hidden)
-    );
-    assert.equal(initiallyVisibleFeatureSwitches, true, "All 89 feature switches must be inside visible product dropdowns.");
+    assert.equal(initialPopupGroups, true, "Every individual options group should start collapsed.");
+    assert.equal(await popup.locator('#services input[id^="feature-"]').count(), 89);
     await firstPopupGroup.press("Enter");
-    assert.equal(await firstPopupGroup.getAttribute("aria-expanded"), "false");
-    await firstPopupGroup.press("Space");
     assert.equal(await firstPopupGroup.getAttribute("aria-expanded"), "true");
-    await groupToggles.first().click();
-    assert.equal(await groupToggles.first().getAttribute("aria-expanded"), "false");
-    await groupToggles.first().click();
-    assert.equal(await groupToggles.first().getAttribute("aria-expanded"), "true");
-    assert.equal(await popup.locator("#services input[id^=\"feature-\"]").count(), 89);
+    await firstPopupGroup.press("Space");
+    assert.equal(await firstPopupGroup.getAttribute("aria-expanded"), "false");
+    await firstPopupGroup.click();
+    const secondPopupGroup = groupToggles.nth(1);
+    await secondPopupGroup.click();
+    assert.equal(await firstPopupGroup.getAttribute("aria-expanded"), "false");
+    assert.equal(await secondPopupGroup.getAttribute("aria-expanded"), "true",
+      "Only the product clicked most recently should remain open.");
+
+    // Recreate the toolbar popup document to verify the open state is saved.
+    await popup.goto("about:blank");
+    await popup.goto("chrome-extension://" + extensionId + "/popup.html", { waitUntil: "domcontentloaded" });
+    await popup.waitForFunction(() => document.querySelectorAll("#services input[id^=service-]").length === 48);
+    const reopenedGroups = popup.locator(".product-options-toggle");
+    assert.equal(await reopenedGroups.nth(0).getAttribute("aria-expanded"), "false");
+    assert.equal(await reopenedGroups.nth(1).getAttribute("aria-expanded"), "true");
+    await popup.waitForFunction(() => new Promise((resolve) => chrome.storage.local.get("aiFeatureHiderUiState", (stored) =>
+      resolve(stored.aiFeatureHiderUiState && stored.aiFeatureHiderUiState.openProductId === "search")
+    )));
+    await reopenedGroups.nth(1).click();
+    await popup.waitForFunction(() => new Promise((resolve) => chrome.storage.local.get("aiFeatureHiderUiState", (stored) =>
+      resolve(stored.aiFeatureHiderUiState && stored.aiFeatureHiderUiState.openProductId === null)
+    )));
+    await popup.goto("about:blank");
+    await popup.goto("chrome-extension://" + extensionId + "/popup.html", { waitUntil: "domcontentloaded" });
+    await popup.waitForFunction(() => document.querySelectorAll("#services input[id^=service-]").length === 48);
+    assert.equal(await popup.locator(".product-options-toggle").nth(0).getAttribute("aria-expanded"), "false");
+    assert.equal(await popup.locator(".product-options-toggle").nth(1).getAttribute("aria-expanded"), "false",
+      "A dropdown closed by the user must remain closed after reopening the popup.");
+    assert.equal(await popup.locator('#services input[id^="feature-"]').count(), 89);
 
     // Category-level, product-level and individual controls must stay in sync.
     // Search and Shopping form one category containing two products.
@@ -197,6 +217,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await popup.locator("#service-shopping").isChecked(), false);
 
     // An individual feature can be enabled without enabling its siblings.
+    await popup.locator("#product-search .product-options-toggle").click();
     await popup.locator("#feature-overview").check();
     await popup.waitForFunction(() =>
       document.querySelector("#category-hide-all-search-shopping")?.indeterminate === true &&
@@ -229,6 +250,69 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     );
     await popup.locator("#service-search").uncheck();
     await popup.waitForFunction((ids) => ids.every((id) => document.querySelector("#feature-" + id)?.checked === false), searchAndShoppingFeatureIds);
+
+    // Exercise Google Search independently from Gmail and verify the AI answer's
+    // empty fixed-height slot is removed without hiding the first organic result.
+    await popup.locator("#service-search").check();
+    await popup.waitForFunction(() => new Promise((resolve) => {
+      chrome.storage.sync.get("hideGeminiSettings", (stored) => {
+        const saved = stored && stored.hideGeminiSettings;
+        resolve(Boolean(saved && saved.services && saved.services.search === true &&
+          saved.features && saved.features.overview === true));
+      });
+    }), { timeout: 10000 });
+    const googleSearchFixtureHtml =
+      "<!doctype html><html lang=\"en\"><head><title>Local Google Search fixture</title></head><body>" +
+      "<header id=\"search-header\">Search results</header>" +
+      "<main id=\"rso\">" +
+      "<div id=\"search-ai-slot\" class=\"MjjYud\" style=\"min-height:360px;height:360px;padding:24px;background:#eee\">" +
+      "<div class=\"AI-overview-shell\"><section id=\"google-ai-overview\"><h2>AI Overview</h2><p>AI-generated answer.</p></section>" +
+      "<div aria-hidden=\"true\" class=\"ai-placeholder\" style=\"height:280px\">&#8203;</div></div></div>" +
+      "<div id=\"first-organic-result\" class=\"MjjYud\"><h3>Mercedes-Benz history</h3><p>Ordinary search result.</p></div>" +
+      "</main></body></html>";
+    let googleSearchFixtureServed = false;
+    const googleSearch = await context.newPage();
+    await googleSearch.route("**/*", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.hostname === "www.google.com" && requestUrl.pathname === "/search") {
+        googleSearchFixtureServed = true;
+        await route.fulfill({ status: 200, contentType: "text/html", body: googleSearchFixtureHtml });
+        return;
+      }
+      await route.continue();
+    });
+    await googleSearch.goto("https://www.google.com/search?q=who+created+Mercedes", { waitUntil: "domcontentloaded", timeout: 15000 });
+    assert.equal(googleSearchFixtureServed, true,
+      "The Google Search fixture must be served before testing the injected content script.");
+    const isOpera = process.env.BROWSER_ID === "opera-one" || process.env.BROWSER_ID === "opera-gx";
+    const searchOverviewWasHidden = await googleSearch.waitForFunction(() =>
+      document.querySelector("#google-ai-overview")?.getAttribute("data-hide-gemini-google-workspace") === "true",
+      null,
+      { timeout: isOpera ? 1800 : 12000 }
+    ).then(() => true).catch(() => false);
+
+    if (isOpera && !searchOverviewWasHidden) {
+      // Opera applies a separate browser-owned privacy guard to built-in search
+      // results. Its clean CI profile leaves "Allow access to search page results"
+      // disabled, so a content script is intentionally not injected on this page.
+      // Do not request broader host permissions or weaken the extension's scope.
+      diagnostic("Opera blocked Search content-script injection because its browser-level 'Allow access to search page results' option is off; Search layout assertions are covered in Chrome, Edge, Brave and Vivaldi. Enable that Opera Details option to use AI Feature Hider on Search pages.");
+    } else {
+      assert.equal(searchOverviewWasHidden, true,
+        "The AI Overview content script should hide the Search panel when the browser permits search-page extension access.");
+      assert.equal(await googleSearch.locator("#google-ai-overview").isVisible(), false);
+      const emptySearchSlot = await googleSearch.locator("#search-ai-slot").evaluate((element) => ({
+        display: getComputedStyle(element).display,
+        height: element.getBoundingClientRect().height
+      }));
+      assert.equal(emptySearchSlot.display, "none",
+        "The empty Google Search AI Overview slot must be removed from the layout.");
+      assert.equal(emptySearchSlot.height, 0,
+        "Google Search must not retain a blank grey gap where the AI Overview used to sit.");
+      assert.equal(await googleSearch.locator("#first-organic-result").isVisible(), true,
+        "The first ordinary search result must remain visible.");
+    }
+    await googleSearch.close();
 
     await context.route("https://mail.google.com/**", (route) => route.fulfill({
       status: 200,
@@ -347,6 +431,10 @@ test("loads the extension in the selected Chromium-based browser and verifies li
       return control && control.getAttribute("data-hide-gemini-google-workspace") === "true";
     });
     assert.equal(await gmail.locator("#shadow-ai-control").isVisible(), false);
+
+    // Open Gmail's product group explicitly before interacting with its
+    // individual controls. Only one product-options group may be open at once.
+    await popup.locator("#product-gmail .product-options-toggle").click();
 
     // Turn the feature off, insert a new AI control, then turn it back on.
     // Both operations must work without reloading or navigating the page.
@@ -527,7 +615,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     });
     assert.equal(await gmail.locator("#dynamic-labelled-control").isVisible(), true);
 
-    assert.equal(await popup.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should be visible because all groups start expanded.");
+    assert.equal(await popup.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should be visible because its dropdown was explicitly opened.");
     await popup.locator("#feature-compose").uncheck();
     await gmail.waitForFunction(() => {
       const control = document.querySelector("#help-me-write");
@@ -618,7 +706,7 @@ test("loads the extension in the selected Chromium-based browser and verifies li
 
     // Both settings views remain open. A change in either view must update
     // the other view from browser-managed storage without requiring a reload.
-    assert.equal(await optionsPage.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should be visible under Gmail without opening its group.");
+    assert.equal(await optionsPage.locator("#feature-compose").isVisible(), true, "The Gmail feature switch should remain visible because its group was selected open in the toolbar popup.");
     await optionsPage.locator("#feature-compose").uncheck();
     await popup.waitForFunction(() => document.querySelector("#service-gmail")?.indeterminate === true);
     await popup.locator("#service-gmail").check();
@@ -639,14 +727,27 @@ test("loads the extension in the selected Chromium-based browser and verifies li
     assert.equal(await optionsPage.locator("#services .product-service img.service-icon").count(), 49);
     const firstOptionsGroup = optionsGroupToggles.first();
     const firstOptionsContentId = await firstOptionsGroup.getAttribute("aria-controls");
-    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "true", "The full settings page should also start with its feature groups expanded.");
-    assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), true);
-    await firstOptionsGroup.click();
-    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "false");
+    const gmailOptionsGroup = optionsPage.locator("#product-gmail .product-options-toggle");
+    const gmailOptionsContentId = await gmailOptionsGroup.getAttribute("aria-controls");
+    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "false",
+      "The shared feature group should remain closed because Gmail is the selected open group.");
     assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), false);
+    assert.equal(await gmailOptionsGroup.getAttribute("aria-expanded"), "true",
+      "The full settings page should restore the Gmail dropdown selected in the toolbar popup.");
+    assert.equal(await optionsPage.locator("#" + gmailOptionsContentId).isVisible(), true);
+
     await firstOptionsGroup.click();
     assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "true");
     assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), true);
+    assert.equal(await gmailOptionsGroup.getAttribute("aria-expanded"), "false",
+      "Opening another dropdown in full settings should close Gmail as well.");
+    assert.equal(await optionsPage.locator("#" + gmailOptionsContentId).isVisible(), false);
+    await firstOptionsGroup.click();
+    assert.equal(await firstOptionsGroup.getAttribute("aria-expanded"), "false");
+    assert.equal(await optionsPage.locator("#" + firstOptionsContentId).isVisible(), false);
+    await gmailOptionsGroup.click();
+    assert.equal(await gmailOptionsGroup.getAttribute("aria-expanded"), "true");
+    assert.equal(await optionsPage.locator("#" + gmailOptionsContentId).isVisible(), true);
 
     if (process.env.CAPTURE_STORE_SCREENSHOTS === "1") {
       const screenshotDir = process.env.STORE_SCREENSHOT_DIR || path.join(extensionPath, "dist", "store-screenshots");
