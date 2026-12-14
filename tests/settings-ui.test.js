@@ -37,10 +37,10 @@ test("toolbar popup uses readable controls and a reliable vertical scroll region
   assert.match(popupStyles, /\.settings-scroll[^}]*min-height:\s*0/s);
   assert.match(popupStyles, /\.settings-scroll[^}]*touch-action:\s*pan-y/s);
   assert.match(popupStyles, /\.settings-scroll[^}]*-webkit-overflow-scrolling:\s*touch/s);
-  assert.match(popupStyles, /body\.popup-view \.service\{[^}]*min-height:\s*48px/s);
-  assert.match(popupStyles, /\.feature-copy label\{[^}]*font-size:\s*14px/s);
-  assert.match(popupStyles, /body\.popup-view \.feature-copy small\{display:block/);
-  assert.match(optionsStyles, /body\.options-view \.feature-copy label \{ font-size: 15px;/);
+  assert.match(popupStyles, /body\.popup-view \.service\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(popupStyles, /body\.popup-view \.feature-copy label\s*\{[^}]*font-size:\s*14px/s);
+  assert.match(popupStyles, /body\.popup-view \.feature-copy small\s*\{\s*display:\s*block/);
+  assert.match(optionsStyles, /body\.options-view \.feature-copy label\s*\{\s*font-size:\s*15px;/);
   assert.match(popup, /class="settings-scroll"/);
   assert.doesNotMatch(popupStyles, /grid-template-columns/);
   assert.match(popupStyles, /\.product-options-content\[hidden\]/);
