@@ -63,7 +63,7 @@ test("writes a SHA-256 sidecar for the exact release archive", () => {
 });
 
 
-test("all browser jobs consume the one checksum-verified release artifact", () => {
+test("the Google Chrome job consumes the one checksum-verified release artifact", () => {
   const workflow = fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "validate.yml"), "utf8");
   const validateStart = workflow.indexOf("  validate:");
   const matrixStart = workflow.indexOf("  browser-matrix:");
@@ -82,7 +82,7 @@ test("all browser jobs consume the one checksum-verified release artifact", () =
   assert.ok(actionUses.length >= 4, "Every GitHub-maintained action must be pinned to a full commit SHA.");
   assert.doesNotMatch(workflow, /^\s*uses:\s*actions\/[^@\s]+@v[0-9]/m, "Floating GitHub Actions version tags are not allowed.");
   assert.match(browserMatrix, /sha256sum --check SHA256SUMS\.txt/);
-  assert.doesNotMatch(browserMatrix, /npm run package/, "Browser jobs must not rebuild different ZIPs.");
+  assert.doesNotMatch(browserMatrix, /npm run package/, "The Chrome job must not rebuild a different ZIP.");
 });
 
 test("release package includes bundled product images and Google-served site favicons", () => {
@@ -157,4 +157,15 @@ test("release package stages and verifies every manifest-declared content script
   assert.match(script, /manifest\.content_scripts/);
   assert.match(script, /Archive is missing manifest-referenced files/);
   assert.match(script, /src\/search-mode\.js/);
+});
+
+test("the CI browser verification target is Google Chrome only", () => {
+  const workflow = fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "validate.yml"), "utf8");
+  const matrixStart = workflow.indexOf("  browser-matrix:");
+  assert.ok(matrixStart >= 0, "The browser verification job must exist.");
+  const browserJob = workflow.slice(matrixStart);
+  assert.match(browserJob, /id: chrome[\s\S]*name: Google Chrome/);
+  for (const id of ["edge", "brave", "vivaldi", "opera-one", "opera-gx"]) {
+    assert.doesNotMatch(browserJob, new RegExp("id: " + id + "(?:\\s|$)"), "Do not install or test " + id + " in this Chrome-only project.");
+  }
 });

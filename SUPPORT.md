@@ -31,4 +31,4 @@ Do not report a security vulnerability in a public issue. Use GitHub's **Report 
 
 ## Scope
 
-The 1.4.0 development release is intended for Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX on desktop. Other browser families are separate future projects. The extension hides selected visible AI controls and panels; it does not disable Google's underlying AI services or bypass their safety guardrails or usage restrictions.
+The supported installation target is **Google Chrome desktop only**. Do not install or load this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or another browser. The only planned store listing is the Google Chrome Web Store; it has not yet been approved or published. For a GitHub test ZIP, download its matching `SHA256SUMS.txt` file from the same workflow artifact and verify it before unpacking. The extension hides selected visible AI controls and panels; it does not disable Google's underlying AI services or bypass their safety guardrails or usage restrictions.

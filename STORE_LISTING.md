@@ -1,5 +1,7 @@
 # Chrome Web Store listing draft
 
+> **Current scope (14 December 2026): Google Chrome desktop only.** Earlier six-browser test records below are historical results, not current supported-browser or installation guidance.
+>
 > **Owner review required before submission:** the proposed listing title is `AI Feature Hider for Google Workspace™`. The extension's own product name is `AI Feature Hider`; “for Google Workspace™” is a compatibility reference, not a claim that Google made, approved or sponsors the extension. This wording follows Google's published Chrome Web Store compatibility-reference guidance, but it is not Google's approval or a guarantee against a trademark objection. The owner must retain and verify written permission for all bundled Google product artwork. The 1.4.2 Gemini-sparkle/red-slash toolbar icon passed all seven jobs in post-merge run #801. The 1.4.3 live-runtime update passed all seven jobs, including the six-browser matrix, in PR #38 run #813. See [GOOGLE_BRAND_ASSET_REVIEW.md](GOOGLE_BRAND_ASSET_REVIEW.md) and [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 **Status:** Version 1.6.0 is prepared in [PR #42](https://github.com/conz20/AI-Feature-Hider/pull/42). Validation run [#49178744022](https://github.com/conz20/AI-Feature-Hider/actions/runs/49178744022) passed all seven jobs: 170 automated tests (168 passed, 0 failed, 2 skipped) and Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX compatibility checks. The verified package is artifact [#16702394986](https://github.com/conz20/AI-Feature-Hider/actions/runs/49178744022/artifacts/16702394986); its inner ZIP is `ai-feature-hider-1.6.0.zip` with SHA-256 `dadf4d07ee77471167ca09d2fed8d37cbf4c9817b9fe952c36bed7965f02bc34`. The Chrome Web Store listing remains a draft and has not been submitted or approved. The owner must confirm written permission covers this exact mark, overlay, toolbar use and public distribution. See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the remaining account-owner steps.
@@ -78,28 +80,11 @@ For the dashboard, answer that the extension **does handle user data** and selec
 
 The dashboard must also describe the `storage`, `activeTab` and `scripting` permissions and the limited Google website access consistently with the manifest. `activeTab` is granted temporarily for the current tab after the user opens the toolbar popup; the helper checks the URL against the manifest's existing supported-site patterns before using `scripting` to load the bundled local files. The privacy policy URL must be entered in the dedicated Privacy practices field, not only in the description. Re-check the exact dashboard wording at submission time and do not certify any statement that does not match the final uploaded ZIP.
 
-## Supported Chrome Web Store browsers
+## Supported browser
 
-There is one planned store listing: the Google Chrome Web Store. The planned 1.4.2 package targets these six desktop Chromium browsers:
+**Google Chrome desktop only.** The only supported installation target is Google Chrome. Do not install this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or any other browser. There is one intended store listing: the Google Chrome Web Store. It remains a draft and has not been submitted, approved or published.
 
-- Google Chrome
-- Microsoft Edge
-- Brave
-- Vivaldi
-- Opera One
-- Opera GX
-
-Edge, Brave and Vivaldi use their documented Chrome Web Store installation flow. For Opera One and Opera GX, follow the current Opera instructions. Opera's official help currently describes installing the **Install Chrome extensions** add-on from Opera's add-ons store before choosing **Add to Opera** on the Chrome Web Store. The correct steps may vary by version; use Opera's current instructions and don't claim the extension has been verified in Opera GX until a separate test is recorded.
-
-Official installation references:
-
-- Chrome: https://support.google.com/chrome_webstore/answer/2664769
-- Microsoft Edge: https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge
-- Brave: https://brave.com/learn/using-chrome-extensions-in-brave/
-- Vivaldi: https://help.vivaldi.com/desktop/appearance-customization/extensions/
-- Opera One and Opera GX: https://help.opera.com/en/latest/customization/
-
-Firefox, Safari, Arc, Zen, LibreWolf, Waterfox and Floorp are not 1.4.2 release targets. Other browser-family builds will be considered as separate future extension projects.
+The extension package and automated browser checks are configured for Google Chrome only. Historical compatibility results for other Chromium browsers do not make those browsers supported targets.
 
 ## Store images
 
@@ -129,7 +114,7 @@ Reference: [Google Chrome Web Store listing image requirements](https://develope
 
 1. Register a Chrome Web Store developer account and complete Google's one-time registration fee. Australia is a supported registration country. Choose the account email carefully because Google says it cannot be changed after account creation.
 2. Enable 2-Step Verification on the developer Google Account; Google requires it before publishing or updating an extension.
-3. Pass the automated six-browser vendor-package matrix and complete live Google-page checks in all six target browsers.
+3. Pass the automated Google Chrome package and browser checks, then complete live Google-page checks in retail Google Chrome.
 2. Review the genuine settings screenshots from the GitHub Actions artifact and upload at least one accepted image; capture additional genuine Google-page screenshots only from real tested sessions.
 3. Publish and verify the privacy policy URL, and complete the Chrome Web Store Privacy practices declarations using the final source and package.
 4. Confirm the developer account's required 2-Step Verification, current contact details, support URL and distribution choices.

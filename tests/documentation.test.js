@@ -39,3 +39,34 @@ test("contributor guidance links the code of conduct and licensing status", () =
   assert.match(contributing, /\[Code of Conduct\]\(CODE_OF_CONDUCT\.md\)/);
   assert.match(contributing, /\[licensing status\]\(LICENSING\.md\)/);
 });
+
+test("both AI Feature Hider headers state Google Chrome-only installation and explain the SHA-256 sidecar", () => {
+  for (const name of ["popup.html", "options.html"]) {
+    const html = read(name);
+    assert.match(html, /Google Chrome desktop only/i, name + " must identify the one supported installation browser.");
+    assert.match(html, /SHA256SUMS\.txt/, name + " must explain where the GitHub test ZIP checksum is supplied.");
+    assert.match(html, /actions\/workflows\/validate\.yml/, name + " must link to the verified build artifacts.");
+  }
+});
+
+test("README and support instructions consistently limit installation and support to Google Chrome desktop", () => {
+  const readme = read("README.md");
+  const support = read("SUPPORT.md");
+  assert.match(readme, /Google Chrome desktop only/i);
+  assert.match(readme, /SHA256SUMS\.txt/);
+  assert.match(readme, /sha256sum --check SHA256SUMS\.txt/);
+  assert.doesNotMatch(readme, /For Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX/i);
+  assert.doesNotMatch(readme, /Supported desktop browsers and operating systems/);
+  assert.match(support, /Google Chrome desktop only/i);
+  assert.doesNotMatch(support, /Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX/);
+});
+
+test("store and testing documentation do not instruct installation into non-Chrome browsers", () => {
+  const store = read("STORE_LISTING.md");
+  const testing = read("TESTING.md");
+  assert.match(store, /Google Chrome desktop only/i);
+  assert.doesNotMatch(store, /planned 1\.4\.2 package targets these six desktop Chromium browsers/i);
+  assert.match(testing, /Google Chrome desktop is the only supported browser/i);
+  assert.doesNotMatch(testing, /Automated six-browser compatibility matrix/);
+  assert.doesNotMatch(testing, /Manual checks for the six Chrome Web Store target browsers/);
+});

@@ -2,7 +2,9 @@
 
 A free, independent Manifest V3 browser extension for use with Google Workspace™ and other supported Google services. All built-in product, category and individual-feature controls are included at no cost; there is no paid tier, subscription, trial, account, activation key or payment. AI Feature Hider hides visible Gemini™ controls and selected clearly labelled AI panels. The proposed Chrome Web Store title is **AI Feature Hider for Google Workspace™**. It is not made, approved or sponsored by Google.
 
-The only planned store listing is the **Google Chrome Web Store**. No separate extension-store listings are planned. See [STORE_LISTING.md](STORE_LISTING.md) for the prepared listing draft.
+The only supported installation target is **Google Chrome desktop**. Do not install or load this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or another browser. The only planned store listing is the **Google Chrome Web Store**; it has not yet been submitted or approved. See [STORE_LISTING.md](STORE_LISTING.md) for the prepared listing draft.
+
+**GitHub test-package integrity:** each CI test ZIP is accompanied by `SHA256SUMS.txt` in the same workflow artifact. Download both from the same successful [Google Chrome validation run](https://github.com/conz20/AI-Feature-Hider/actions/workflows/validate.yml), then verify the ZIP before unpacking it with `sha256sum --check SHA256SUMS.txt`. This SHA-256 sidecar verifies the GitHub test ZIP only; it is not used for installation from the Chrome Web Store.
 
 This repository is completely independent. Its source code, issues, version history, settings, releases and maintenance stay in this repository alone.
 
@@ -10,7 +12,7 @@ This repository is completely independent. Its source code, issues, version hist
 
 - **Version:** `1.6.4` keeps the complete scrollable toolbar popup and all 48 product/service switches plus all 89 individual AI feature switches. It additionally hides Google Developers' **Explain this code**, explicit Gemini labels in Google Analytics and Google Cloud Console, and the Google Docs **Describe your change** prompt bar, each using its existing feature switch. The 1.6.3 dropdown persistence, brand-icon and Search-gap fixes remain included. Product option dropdowns now start closed, only one can be open at a time, and the selected open/closed state is remembered when the popup closes and reopens; the full settings page shares that state. Google Photos and Google Ads now use their complete multicolour product artwork. Google Search hides AI Overviews, Google's newer Organized with AI layout and AI Mode entry points; direct AI Mode routes return to normal Search when the feature is enabled. Ordinary links, Images, People also ask, videos and sponsored listings remain visible, and empty layout slots left behind by hidden AI content are collapsed. Version `1.6.2` fixed full-popup scrolling; `1.6.0` added optional **Google Search mode → Web results only**, using Google's native `udm=14` filter only for new searches submitted from the Search box.
 - **Fallback safety:** the reload worker accepts requests only from HTTPS hosts and routes declared in the extension manifest. It records the single-attempt guard in browser session storage before reloading, preventing an automatic reload loop. It does not interrupt a page once the user has started interacting with it. Existing product and feature switches remain the source of truth; ordinary Search results and normal actions remain available.
-- **Validation:** PR #48 adds regression coverage for the additional Google Developers, Analytics, Cloud and Docs controls while retaining the 1.6.3 checks. CI uses local fixtures and does not sign in to Google. Opera One and Opera GX require the user to enable Opera's **Allow access to search page results** option before extensions can manipulate built-in Search results; this is an Opera privacy control, not an extra permission requested by AI Feature Hider. See [TESTING.md](TESTING.md) for details.
+- **Validation:** PR #48 adds regression coverage for the additional Google Developers, Analytics, Cloud and Docs controls while retaining the 1.6.3 checks. CI validates the extension in Google's Chrome for Testing stable build using local fixtures; it does not sign in to Google or install other browsers. See [TESTING.md](TESTING.md) for details.
 - **Service images:** all 48 service rows plus the shared Workspace row have image mappings. The 49 mappings use 39 unique local image files: 29 SVGs and 10 PNGs. Labs experiments on the same hostname share that site's favicon. The extension loads local files only at runtime.
 - **Permissions:** the manifest requests `storage`, `activeTab` and `scripting`, and declares no separate broad `host_permissions`. When you open the toolbar popup, `activeTab` provides temporary access to the current tab; the helper checks that its HTTPS URL is already covered by the manifest's supported-service patterns before injecting the same local content script and CSS. It never injects into unrelated sites.
 - **Previous release baseline:** 1.6.1 is the previous main-branch baseline before the 1.6.2 complete-popup scrolling update.
@@ -151,53 +153,22 @@ These controls are separate from the extension. The extension does not change Ch
 
 ## Install for local testing
 
-### Chromium-based desktop browsers
+This project supports **Google Chrome desktop only**. Do not install this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or another browser.
 
-For Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX:
+1. Download or clone this repository, or download the ZIP from a successful [Google Chrome validation workflow](https://github.com/conz20/AI-Feature-Hider/actions/workflows/validate.yml).
+2. For a CI ZIP, download the matching `SHA256SUMS.txt` from the same workflow artifact and verify it before unpacking:
+   ```sh
+   sha256sum --check SHA256SUMS.txt
+   ```
+3. Open Google Chrome and visit `chrome://extensions`.
+4. Turn on **Developer mode**.
+5. Select **Load unpacked** and choose the project folder containing `manifest.json` (or the extracted extension folder from the verified ZIP).
 
-1. Download or clone this repository.
-2. Open the browser's extensions management page. This is usually `chrome://extensions`; Microsoft Edge uses `edge://extensions`.
-3. Turn on **Developer mode**.
-4. Select **Load unpacked**.
-5. Choose the repository folder containing `manifest.json`.
+The Chrome Web Store listing is still a draft and is not available for installation until Google approves and publishes it. The GitHub ZIP is for local testing in Google Chrome only. The SHA-256 sidecar verifies that ZIP; it is not a Chrome Web Store installation checksum.
 
-For Opera One and Opera GX, also enable **Allow access to search page results** under `opera://extensions` → AI Feature Hider → **Details** before expecting the extension to hide Google Search AI Overviews. This is a browser-owned privacy option that Opera disables by default. For Opera One and Opera GX, follow the current steps shown by Opera. Opera's official help currently describes installing the **Install Chrome extensions** add-on from Opera's add-ons store before selecting **Add to Opera** on the Chrome Web Store. The exact flow can change between browser versions; use a helper only when Opera's current instructions require it. Local unpacked testing uses the browser's extensions management page.
+## Browser support
 
-## Supported desktop browsers and operating systems
-
-The planned release is one Chromium Manifest V3 extension package, with one Google Chrome Web Store listing. The named desktop browser targets and their vendor-published operating-system availability are:
-
-| Browser | Chrome Web Store / extension installation | macOS | Windows | Linux |
-|---|---|:---:|:---:|:---:|
-| [Google Chrome](https://www.google.com/chrome/) | Native Chrome Web Store ([Google install help](https://support.google.com/chrome_webstore/answer/2664769)) | Yes | Yes | Yes |
-| [Microsoft Edge](https://www.microsoft.com/edge/download) | Chrome Web Store; allow extensions from other stores when prompted ([Microsoft install steps](https://support.microsoft.com/en-us/edge/add-turn-off-or-remove-extensions-in-microsoft-edge)) | Yes | Yes | Yes |
-| [Brave](https://brave.com/download/) | Chrome Web Store; the store offers **Add to Brave** ([Brave guidance](https://brave.com/learn/using-chrome-extensions-in-brave/)) | Yes | Yes | Yes |
-| [Vivaldi](https://vivaldi.com/download/) | Chrome Web Store; Web Store access may need to be enabled in Vivaldi settings ([Vivaldi guidance](https://help.vivaldi.com/desktop/appearance-customization/extensions/)) | Yes | Yes | Yes |
-| [Opera One](https://www.opera.com/download) | Chrome Web Store; follow the current **Add to Opera** installation flow ([Opera guidance](https://help.opera.com/en/latest/customization/)) | Yes | Yes | Yes |
-| [Opera GX](https://www.opera.com/gx/linux) | Chrome Web Store; follow the current **Add to Opera** installation flow ([Opera guidance](https://help.opera.com/en/latest/customization/)) | Yes | Yes | Yes |
-
-Yes means the browser vendor provides a desktop version for that operating system. The GitHub Actions matrix checks the Linux vendor builds of Edge, Brave, Vivaldi, Opera One and Opera GX, plus Google's official Chrome for Testing build on the stable Chrome engine. Live Google-page checks and post-publication installation from the Chrome Web Store in retail Chrome remain outstanding.
-
-**Compatibility notes:** Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX are the six named targets for the planned 1.4.1 Chromium release. Arc and standalone Chromium builds are not targets. Firefox, Safari and other non-Chromium families are reserved for separate future extension projects, not this 1.4.1 release. A browser's ability to install Chrome Web Store extensions does not prove that this extension itself works correctly there.
-
-The Chrome Web Store is the only planned extension-store listing. Edge, Brave and Vivaldi each document Chrome Web Store installation. Opera's official help currently says to install the **Install Chrome extensions** add-on from Opera's add-ons store before choosing **Add to Opera** in the Chrome Web Store. Follow the instructions shown by the exact Opera version being tested ([Opera help](https://help.opera.com/en/latest/customization/)). Opera GX is officially available on Linux as well as macOS and Windows ([Opera GX for Linux](https://www.opera.com/gx/linux), [Opera's Linux announcement](https://press.opera.com/2026/03/19/opera-gx-gaming-browser-lands-on-linux/)).
-
-Arc and standalone Chromium builds are not targets. Firefox, Safari and other non-Chromium browser families are not part of this release. They are reserved for separate future extension projects, with their own packages, testing and distribution.
-
-## Future separate browser projects (not part of 1.4.1)
-
-These browsers are recorded as possible **separate future extension projects or ports**. They are not targets for the current 1.4.1 release, are not included in its Chrome Web Store package, and are not being described as supported. Each future version would need its own compatible build, testing and distribution route.
-
-| Future browser project | macOS | Windows | Linux | Separate distribution route to investigate |
-|---|:---:|:---:|:---:|---|
-| [Mozilla Firefox](https://www.mozilla.org/firefox/) | Yes | Yes | Yes | Mozilla Add-ons or a separately signed Firefox package. |
-| [Apple Safari](https://www.apple.com/safari/) | Yes | No | No | Safari Web Extension packaged inside a macOS app; App Store or Developer ID-signed and notarized distribution. |
-| [Zen Browser](https://zen-browser.app/) | Yes | Yes | Yes | A separate Firefox-compatible WebExtension build through [Mozilla Add-ons](https://addons.mozilla.org/), followed by Zen-specific testing. |
-| [LibreWolf](https://librewolf.net/) | Yes | Yes | Yes | A separate Firefox-compatible add-on build; verify Mozilla Add-ons availability, signing and browser-specific restrictions. |
-| [Waterfox](https://www.waterfox.com/) | Yes | Yes | Yes | A separate Firefox WebExtension build through [Mozilla Add-ons](https://addons.mozilla.org/) or a trusted XPI package. |
-| [Floorp](https://floorp.app/) | Yes | Yes | Yes | A separate Firefox-family extension build; verify Mozilla Add-ons installation and API compatibility in Floorp. |
-
-The operating-system columns describe the browsers' desktop availability only. They do not promise that this extension works in those browsers. These projects will be considered after the Chrome Web Store release is complete.
+**Google Chrome desktop is the only supported browser.** The project does not provide installation instructions, compatibility promises or release testing for Edge, Brave, Vivaldi, Opera, Firefox, Safari or other browsers. The only planned extension-store listing is the Google Chrome Web Store.
 
 ## Privacy and permissions
 
@@ -221,7 +192,7 @@ Run the automated checks:
 npm test
 ```
 
-The GitHub Actions validation job checks JavaScript syntax, runs the unit tests, builds one release ZIP with normalised file timestamps and sorted archive paths, verifies its contents and writes its SHA-256 sidecar. All six browser jobs download that same artifact, verify its checksum and test the exact same ZIP in Google's official Chrome for Testing build and the current Linux vendor builds of Edge, Brave, Vivaldi, Opera One and Opera GX. Each browser test checks the popup, options page and service/feature switches against local synthetic fixtures. The Chrome job captures two actual 400×600 toolbar-popup previews (the service list and the expanded individual feature controls), two genuine 1280×800 settings screenshots, and the required 440×280 Chrome Web Store promotional image. These assets are uploaded together as the `chrome-web-store-listing-assets` artifact. The tests do not sign in to Google, inspect live Google pages or verify installation from the published store listing. See [TESTING.md](TESTING.md).
+The GitHub Actions validation job checks JavaScript syntax, runs the unit tests, builds one release ZIP with normalised file timestamps and sorted archive paths, verifies its contents and writes its SHA-256 sidecar. The Google Chrome job downloads that same artifact, verifies the checksum and tests the exact ZIP in Google's official Chrome for Testing stable build. The test checks the popup, full settings page and all service/feature switches against local synthetic fixtures. It also captures two actual 400×600 toolbar-popup previews, two genuine 1280×800 settings screenshots and the required 440×280 Chrome Web Store promotional image. These assets are uploaded together as the `chrome-web-store-listing-assets` artifact. Tests do not sign in to Google, inspect live Google pages or verify installation from the published store listing. See [TESTING.md](TESTING.md).
 
 ## Important limitations
 
@@ -230,14 +201,14 @@ The GitHub Actions validation job checks JavaScript syntax, runs the unit tests,
 - Unlabelled features, AI that works invisibly in the background, or a new Google interface that does not expose recognisable labels may not be detected.
 - Google may change or rename features. The catch-all switch is a safety net, not a guarantee that every possible AI feature will always be found.
 - The extension is intended for desktop browsers. It does not modify Google's native mobile apps or on-device AI apps. Google's Ask Photos and Translate AI conversation practice are currently mobile-app features; Dreambeans, AI Edge Foresight and AI Edge Eloquent are native mobile/on-device experiences. Google's Antigravity is a local desktop IDE, not a website. These cannot be controlled from a desktop browser extension.
-- Browser compatibility must be verified separately in Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX. Arc is not a target.
+- Google Chrome desktop is the sole supported browser. Do not install or load the extension in other browsers.
 
 ## Chrome Web Store release checklist
 
 Before the one Chrome Web Store listing is submitted, all of the following must be complete:
 
-1. Automated tests pass on the exact release commit, the reproducible package is built and verified, and the six-browser vendor-package matrix passes in GitHub Actions.
-2. Live Google-page checks are recorded separately for Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX. After publication, installation from the actual Chrome Web Store listing is also checked separately in each browser. Browser availability or the ability to install another Chrome Web Store item is not proof that this extension works correctly.
+1. Automated tests pass on the exact release commit, the reproducible package is built and SHA-256 verified, and the Google Chrome for Testing job passes in GitHub Actions.
+2. Live Google-page checks are recorded in Google Chrome. After publication, installation and updates from the actual Chrome Web Store listing are checked in retail Google Chrome only.
 3. The listing prominently explains that the extension locally processes the current supported page address and visible interface text to identify AI controls, and explains what is and is not transmitted.
 4. The Chrome Web Store Privacy practices declarations match the actual manifest, source code and PRIVACY.md, including the limited local use of website content and page-address information.
 5. The privacy policy is published at the linked public URL and the link is tested.
