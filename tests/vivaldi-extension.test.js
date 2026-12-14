@@ -96,7 +96,7 @@ test("loads the packaged extension in Vivaldi and verifies popup and options con
     assert.equal(await popup.$eval("#" + firstPopupContentId, (element) => element.getAttribute("role")), "group");
     assert.equal(await popup.$eval("#" + firstPopupContentId, (element) => element.getAttribute("aria-labelledby")), firstPopupGroupId);
     assert.equal(await firstPopupGroup.evaluate((element) => element.getAttribute("aria-expanded")), "false");
-    const allPopupGroupsClosed = await popup.$eval(".product-options-toggle", (headings) => headings.every((heading) => {
+    const allPopupGroupsClosed = await popup.$$eval(".product-options-toggle", (headings) => headings.every((heading) => {
       const content = document.getElementById(heading.getAttribute("aria-controls"));
       return heading.getAttribute("aria-expanded") === "false" && content && content.hidden;
     }));
