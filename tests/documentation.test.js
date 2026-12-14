@@ -66,7 +66,7 @@ test("store and testing documentation do not instruct installation into non-Chro
   const testing = read("TESTING.md");
   assert.match(store, /Google Chrome desktop only/i);
   assert.doesNotMatch(store, /planned 1\.4\.2 package targets these six desktop Chromium browsers/i);
-  assert.match(testing, /Google Chrome only/i);
+  assert.match(testing, /Google Chrome desktop is the only supported browser/i);
   assert.doesNotMatch(testing, /Automated six-browser compatibility matrix/);
   assert.doesNotMatch(testing, /Manual checks for the six Chrome Web Store target browsers/);
 });
