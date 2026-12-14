@@ -43,6 +43,39 @@ test("hides Google Search AI answer panels, tools, model picker, Labs link and p
   assert.equal(matcher.shouldHideElement(makeElement({ role: "region", attributes: { "aria-label": "AI answer panel" } }), search), true);
 });
 
+test("hides Google's AI-organized Search layout while preserving ordinary result sections", () => {
+  const search = on("www.google.com.au", "/search");
+  const organised = makeElement({
+    tagName: "SECTION",
+    role: "region",
+    textContent: "Organized with AI\\nTopics grouped for this search."
+  });
+  assert.equal(matcher.shouldHideElement(organised, search), true,
+    "The newer Organized with AI search layout must be hidden.");
+  assert.equal(matcher.shouldHideElement(organised, search, {
+    features: { overview: false, otherAI: true }
+  }), false, "The existing Search AI Overview switch must control AI-organized results.");
+  assert.equal(matcher.shouldHideElement(organised, search, {
+    features: { overview: true, otherAI: false }
+  }), true, "The catch-all switch must not override the named Search feature.");
+
+  const aiMode = makeElement({ tagName: "A", textContent: "AI Mode" });
+  assert.equal(matcher.shouldHideElement(aiMode, search), true);
+  assert.equal(matcher.shouldHideElement(aiMode, search, {
+    features: { aimode: false, otherAI: true }
+  }), false);
+
+  for (const ordinaryPanel of [
+    makeElement({ tagName: "SECTION", role: "region", textContent: "People also ask\\nHow does this work?" }),
+    makeElement({ tagName: "SECTION", role: "region", textContent: "Videos\\nA useful video result." }),
+    makeElement({ tagName: "SECTION", role: "region", textContent: "Sponsored\\nAn ordinary sponsored listing." }),
+    makeElement({ tagName: "SECTION", role: "region", textContent: "Shopping\\nProducts related to this search." })
+  ]) {
+    assert.equal(matcher.shouldHideElement(ordinaryPanel, search), false,
+      "Non-AI Google Search sections must remain visible.");
+  }
+});
+
 test("hides Gmail summaries, writing tools, replies, AI Inbox, Studio, Automate and clear upgrade offers", () => {
   const gmail = on("mail.google.com");
   for (const label of ["Summarize this email", "Email summary", "Search summary", "Help me write", "Proofread", "Suggested replies", "Suggest a reply", "AI Inbox", "Automate", "Studio", "Get more with Google Workspace", "Google Workspace upgrade offer"]) {
