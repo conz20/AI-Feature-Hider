@@ -1,5 +1,7 @@
 # 1.4.3 release readiness checklist
 
+> **Current scope update — 14 December 2026:** Google Chrome desktop is the only supported installation target. Earlier six-browser validation entries are historical records; they do not authorise or recommend installing this extension in another browser.
+
 **Release state: AUTOMATED VALIDATION PASSED — REAL-PAGE AND OWNER REVIEW PENDING**
 
 Updated on **14 December 2026 (Australia/Sydney)**. Version 1.4.3 moves hiding to document start, applies settings changes without reloading, and observes newly inserted controls in open Shadow DOM. The 1.4.3 live-runtime update has passed its complete seven-job workflow.
@@ -37,7 +39,7 @@ Updated on **14 December 2026 (Australia/Sydney)**. Version 1.4.3 moves hiding t
 - [x] Main store image artifact [#16623618742](https://github.com/conz20/AI-Feature-Hider/actions/runs/48991879710/artifacts/16623618742) downloaded. The promo is 440×280; both settings screenshots are 1280×800; both popup previews are 360×600.
 ## 1.4.3 live-runtime checks and remaining store gates
 
-- [ ] Perform real Google-page checks in all six target browsers, recording browser version, operating system and installation method. The automated matrix uses local synthetic page fixtures; it does not log into or test real Google accounts.
+- [ ] Perform real Google-page checks in retail Google Chrome, recording Chrome version, operating system and installation method. The automated Chrome job uses local synthetic page fixtures; it does not log into or test real Google accounts.
 - [ ] Confirm the written approval document covers the exact service marks, icons, Gemini toolbar mark, added red slash overlay and public extension distribution. The repository records that the owner said approval exists, but the approval document has not been added to the repository or reviewed here.
 - [x] Set the proposed Chrome Web Store title to **AI Feature Hider for Google Workspace™**; keep **AI Feature Hider** as the extension's own product name.
 - [x] Update the popup and full settings page headings and browser titles to **AI Feature Hider**.
@@ -52,7 +54,7 @@ Updated on **14 December 2026 (Australia/Sydney)**. Version 1.4.3 moves hiding t
 - [ ] Upload the exact verified main-branch ZIP from artifact #16624197478 and the approved listing images from artifact #16623618742.
 - [ ] Review Google's final preview and submit the listing for review.
 - [ ] Address any review feedback and wait for approval.
-- [ ] After publication, test installation and updates from the live listing in retail Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX.
+- [ ] After publication, test installation and updates from the live listing in retail Google Chrome only.
 - [ ] Only after publication, record the public listing URL, published version and release date.
 
 ## Documentation and project policies
@@ -116,8 +118,8 @@ The automated matrix uses GitHub-hosted Ubuntu runners. It tests the packaged ex
 - [x] Opera One matrix job passed.
 - [x] Opera GX matrix job passed.
 - [x] The browser jobs recorded their browser executable/version information in their logs; see run #752.
-- [ ] Perform real Google-page checks in all six target browsers, recording browser version, operating system and installation method.
-- [ ] After Chrome Web Store publication, separately test installation and updates from the live listing in retail Chrome, Edge, Brave, Vivaldi, Opera One and Opera GX.
+- [ ] Perform real Google-page checks in retail Google Chrome, recording Chrome version, operating system and installation method.
+- [ ] After Chrome Web Store publication, separately test installation and updates from the live listing in retail Google Chrome only.
 
 **Current runner and CI status (12 December 2026):** The repository is public and uses standard `ubuntu-latest` GitHub-hosted runners. No paid larger runners or self-hosted runners were used.
 
@@ -181,7 +183,7 @@ Official account references: [developer registration and one-time fee](https://d
 
 ## Scope guard
 
-The 1.4.0 release targets only Google Chrome, Microsoft Edge, Brave, Vivaldi, Opera One and Opera GX on desktop. Firefox, Safari, Arc and other browser families are separate future projects, not part of this release.
+The current project supports Google Chrome desktop only. Do not install or load the extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari, Arc or another browser. The only planned store listing is the Google Chrome Web Store.
 
 ## Google product artwork review
 
@@ -225,4 +227,4 @@ This 1.4.1 artwork was superseded before its package passed the final release wo
 - [x] Added a source-contract regression test for the Gemini colour set and separate red slash.
 - [x] Bumped the manifest and package version to 1.4.2.
 - [ ] Verify that the owner's written approval explicitly covers the Gemini mark, the red slash overlay, the extension toolbar use and public distribution. The approval document has not been supplied to this repository or independently reviewed here.
-- [ ] Validate the 1.4.2 release package, checksum and all six browser jobs before replacing the previously validated 1.4.0 package.
+- [ ] Validate the Chrome-only release package and SHA-256 checksum, then run the Google Chrome browser job before replacing the previous package.
