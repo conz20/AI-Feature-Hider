@@ -4,7 +4,7 @@ A free, independent Manifest V3 browser extension for use with Google Workspaceâ
 
 The only supported installation target is **Google Chrome desktop**. Do not install or load this extension in Edge, Brave, Vivaldi, Opera, Firefox, Safari or another browser. The only planned store listing is the **Google Chrome Web Store**; it has not yet been submitted or approved. See [STORE_LISTING.md](STORE_LISTING.md) for the prepared listing draft.
 
-**GitHub test-package integrity:** each CI test ZIP is accompanied by `SHA256SUMS.txt` in the same workflow artifact. Download both from the same successful [Google Chrome validation run](https://github.com/conz20/AI-Feature-Hider/actions/workflows/validate.yml), then verify the ZIP before unpacking it with `sha256sum --check SHA256SUMS.txt`. This SHA-256 sidecar verifies the GitHub test ZIP only; it is not used for installation from the Chrome Web Store.
+**GitHub test-package integrity:** each CI test ZIP is accompanied by `SHA256SUMS.txt` in the same workflow artifact. Download both from the same successful [Google Chrome validation run](https://github.com/conz20/AI-Feature-Hider/actions/workflows/validate.yml), then verify the ZIP before unpacking it. On **macOS**, run `shasum -a 256 -c SHA256SUMS.txt`; on **Linux**, run `sha256sum --check SHA256SUMS.txt`; on **Windows**, run `certutil -hashfile <extension-zip-name>.zip SHA256` and compare the printed hash with the matching entry in `SHA256SUMS.txt`. Continue only when the hashes match. This SHA-256 sidecar verifies the GitHub test ZIP only; it is not used for installation from the Chrome Web Store.
 
 This repository is completely independent. Its source code, issues, version history, settings, releases and maintenance stay in this repository alone.
 
