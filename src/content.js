@@ -191,9 +191,10 @@
         if (current.hasAttribute(COLLAPSED_LAYOUT_ATTRIBUTE)) {
           current.removeAttribute(COLLAPSED_LAYOUT_ATTRIBUTE);
         }
-        // A visible sibling means this and every larger wrapper still has
-        // useful content. Do not collapse a surrounding results container.
-        break;
+        // Keep walking outward: an enclosing wrapper may also have
+        // been collapsed while this result slot was empty. Restore every
+        // ancestor that now contains the newly inserted visible content.
+        continue;
       }
 
       if (!currentIsHidden &&
